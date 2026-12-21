@@ -1,70 +1,142 @@
 <!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>His-Voice • Mount alignment</title>
-<style>body{margin:16px auto;max-width:910px;background:#0d141e;color:white;font:16px system-ui}button,select{font:inherit;background:#22334a;color:white;border:1px solid #536882;border-radius:6px;padding:7px;margin:3px;cursor:pointer}canvas{width:100%;display:block;touch-action:pan-y pinch-zoom}#stage{position:relative;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}.handle{position:absolute;transform:translate(-50%,-50%);touch-action:none;cursor:grab;border-radius:50%;width:max(21px,2.9%);height:auto;aspect-ratio:1}.tag{border-radius:6px;width:max(26px,4.8%);aspect-ratio:1.35}#scrollOnly[aria-pressed=true]{background:#a45418}button,select{min-height:44px}#statusLine{min-height:2.5em;margin-bottom:0}body{padding:0 6px 48px}p{margin:8px;color:#c2d3e6}#save{background:#14645d}</style>
-<select id=ship></select><button id=undo>Undo</button><button id=reset>Reset ship</button><button id=scrollOnly aria-pressed="false">Scroll only</button><button id=toggle>Hide markers</button><button id=save>Save all corrections</button>
-<p>Swipe on the ship to scroll. Drag a ring or label to move it. Turn on Scroll only to swipe anywhere. Switch ships to continue. Save the JSON before closing and attach it in chat.</p><p id="summary"></p><p id="storage"></p><p id=statusLine></p><div id=stage><canvas id=c width=910></canvas></div>
+<style>body{margin:16px auto;max-width:910px;background:#0d141e;color:white;font:16px system-ui}button,select,input{font:inherit;background:#22334a;color:white;border:1px solid #536882;border-radius:6px;padding:7px;margin:3px;cursor:pointer}input{cursor:text;width:5.5em}canvas{width:100%;display:block;touch-action:pan-y pinch-zoom}#stage{position:relative;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}.handle{position:absolute;transform:translate(-50%,-50%);touch-action:none;cursor:grab;border-radius:50%;width:max(21px,2.9%);height:auto;aspect-ratio:1}.tag{border-radius:6px;width:max(26px,4.8%);aspect-ratio:1.35}#scrollOnly[aria-pressed=true]{background:#a45418}button,select,input{min-height:44px}button:disabled{opacity:.45;cursor:default}#statusLine{min-height:2.5em;margin-bottom:0}body{padding:0 6px 48px}p{margin:8px;color:#c2d3e6}#save{background:#14645d}#addEngine{border-color:#ffb548}#addWeapon{border-color:#55efff}#del{background:#6b2230}#edit{border-color:#55efff}#weaponForm{border:1px solid #55efff;border-radius:8px;margin:8px 3px;padding:6px}#weaponForm label{display:inline-block;margin:3px 6px 3px 3px;color:#c2d3e6}#deleted button{min-height:36px;padding:4px 8px;font-size:14px}</style>
+<select id=ship></select><button id=undo>Undo</button><button id=reset>Reset ship</button><button id=scrollOnly aria-pressed="false">Scroll only</button><button id=toggle>Hide markers</button><button id=save>Save all corrections</button><br>
+<button id=addEngine>+ Engine</button><button id=addWeapon>+ Weapon slot</button><button id=edit disabled>Edit slot</button><button id=del disabled>Delete selected</button>
+<form id=weaponForm hidden>
+<label>Slot ID <input id=fSlot required></label>
+<label>Size <select id=fSize><option>SMALL<option>MEDIUM<option>LARGE</select></label>
+<label>Type <select id=fType><option>ENERGY<option>BALLISTIC<option>MISSILE<option>HYBRID<option>SYNERGY<option>COMPOSITE<option>UNIVERSAL<option>SYSTEM<option>BUILT_IN<option>DECORATIVE<option>LAUNCH_BAY</select></label>
+<label>Mount <select id=fMount><option>TURRET<option>HARDPOINT<option>HIDDEN</select></label>
+<label>Angle <input id=fAngle type=number step=any placeholder=copy></label>
+<label>Arc <input id=fArc type=number step=any min=0 max=360 placeholder=copy></label>
+<button id=fOk type=submit>Place slot</button><button id=fCancel type=button>Cancel</button>
+<p id=fNote></p>
+</form>
+<p>Swipe on the ship to scroll. Drag a ring or label to move it. Tap a ring or label to select it, then Delete selected to remove it, or Edit slot to change a weapon slot's type, size, mount, angle or arc. With a marker selected, + Engine or + Weapon slot places a mirrored copy. Turn on Scroll only to swipe anywhere. Switch ships to continue. Save the JSON before closing and attach it in chat.</p><p id="summary"></p><p id="storage"></p><p id=statusLine></p><p id=deleted></p><div id=stage><canvas id=c width=910></canvas></div>
 <script src="hv-alignment-data-1.js"></script>
 <script src="hv-alignment-data-2.js"></script>
 <script src="hv-alignment-data-3.js"></script>
 <script src="hv-alignment-data-4.js"></script>
 <script src="hv-alignment-data-5.js"></script>
 <script>
-const data=[...hvData1,...hvData2,...hvData3,...hvData4,...hvData5],orig=structuredClone(data),ctx=c.getContext('2d'),imgs=[],historyList=[]
+const data=[...hvData1,...hvData2,...hvData3,...hvData4,...hvData5],ctx=c.getContext('2d'),imgs=[],historyList=[]
 const stage=document.getElementById("stage"),scrollOnly=document.getElementById("scrollOnly")
-let locked=false,i=0,drag=null,hidden=false,scale,l,t,labels=[]
-
-const draftKey='his-voice:alignment:baseline-20261221-v1'
-const notice=document.getElementById('storage')
-function counts(){
- return data.map((s,k)=>s.name+' '+s.points.filter((p,j)=>p.x!==orig[k].points[j].x||p.y!==orig[k].points[j].y).length).join('  •  ')
+let locked=false,i=0,drag=null,hidden=false,scale,l,t,labels=[],sel=null,keySeq=0
+const isEng=p=>p.id[0]=='E'
+// Tag every baseline marker with its original position: weapons keep slotId, engines keep their original array order.
+data.forEach(s=>{let e=0;s.points.forEach((p,j)=>{p.key='o'+j;p.origIndex=j;if(isEng(p))p.engineIndex=e++})})
+const orig=structuredClone(data)
+const live=s=>s.points.filter(p=>!p.deleted)
+const base=(k,p)=>p.origIndex==null?null:orig[k].points[p.origIndex]
+const moved=(k,p)=>{const o=base(k,p);return o&&!p.deleted&&(p.x!==o.x||p.y!==o.y)}
+// Size, type and mount of a slot: its own fields if added or edited, otherwise read from the baseline description.
+function parseDesc(p){const m=p.desc.match(/(SMALL|MEDIUM|LARGE)\s+(\S+)\s+(TURRET|HARDPOINT|HIDDEN)\b/);return m?{size:m[1],type:m[2],mount:m[3]}:{}}
+const specOf=(p,k=i)=>({...parseDesc(p.origIndex!=null?orig[k].points[p.origIndex]:p),...Object.fromEntries(['size','type','mount'].filter(f=>p[f]!=null).map(f=>[f,p[f]]))})
+function edits(k,p){
+ const o=base(k,p);if(!o||p.deleted||isEng(p))return null
+ const was=parseDesc(o),now=specOf(p,k),e={}
+ for(const f of ['size','type','mount'])if(now[f]!==was[f])e[f]={from:was[f]??null,to:now[f]}
+ for(const f of ['angle','arc'])if(p[f]!=null)e[f]={from:null,to:p[f]}
+ return Object.keys(e).length?e:null
 }
+function shipChanges(k){const s=data[k];return{moved:s.points.filter(p=>moved(k,p)).length,edited:s.points.filter(p=>edits(k,p)).length,added:s.points.filter(p=>p.added).length,deleted:s.points.filter(p=>p.deleted).length}}
+
+const draftKey='his-voice:alignment:baseline-20261221-v2',oldDraftKey='his-voice:alignment:baseline-20261221-v1'
+const notice=document.getElementById('storage')
+const strip=({src,...r})=>r
 function persist(){
  try{
-  localStorage.setItem(draftKey,JSON.stringify(data.map(s=>s.points.map(({x,y})=>[x,y]))))
+  localStorage.setItem(draftKey,JSON.stringify(data.map(s=>s.points.map(({key,origIndex,x,y,deleted,added,id,slotId,desc,size,type,mount,angle,arc,template,styleFrom})=>origIndex!=null?{origIndex,x,y,deleted:!!deleted,size,type,mount,angle,arc,desc}:{added:true,id,slotId,desc,x,y,size,type,mount,angle,arc,template,styleFrom}))))
   notice.textContent='Autosaved on this browser'
  }catch{notice.textContent='Local storage unavailable. Download your corrections before leaving.'}
 }
-try{
- const saved=JSON.parse(localStorage.getItem(draftKey))
- if(saved&&saved.length===data.length&&data.every((s,k)=>saved[k].length===s.points.length&&saved[k].every(([x,y])=>Number.isFinite(x)&&Number.isFinite(y)&&x>=0&&x<=s.w&&y>=0&&y<=s.h))){
-  data.forEach((s,k)=>s.points.forEach((p,j)=>{[p.x,p.y]=saved[k][j]}))
-  notice.textContent='Restored the last draft from this browser'
+const inside=(s,x,y)=>Number.isFinite(x)&&Number.isFinite(y)&&x>=0&&x<=s.w&&y>=0&&y<=s.h
+function restore(){
+ const v2=JSON.parse(localStorage.getItem(draftKey)||'null')
+ if(v2){
+  if(v2.length!==data.length)throw 0
+  const next=data.map((s,k)=>{
+   const pts=[],seen=new Set()
+   for(const d of v2[k]){
+    if(!inside(s,d.x,d.y))throw 0
+    if(d.origIndex!=null){
+     const o=orig[k].points[d.origIndex];if(!o||seen.has(d.origIndex))throw 0;seen.add(d.origIndex)
+     const p={...structuredClone(o),x:d.x,y:d.y,...(d.deleted?{deleted:true}:{})}
+     for(const f of ['size','type','mount','angle','arc'])if(d[f]!=null)p[f]=d[f]
+     if(typeof d.desc=='string')p.desc=d.desc
+     pts.push(p)
+    }else if(d.added&&typeof d.id=='string'){pts.push({...d,key:'a'+keySeq++})}else throw 0
+   }
+   if(seen.size!==orig[k].points.length)throw 0
+   return pts
+  })
+  next.forEach((pts,k)=>data[k].points=pts)
+  return 'Restored the last draft from this browser'
  }
-}catch{notice.textContent='Could not restore a local draft.'}
+ // Drafts saved before add/delete existed: one [x,y] per baseline marker.
+ const v1=JSON.parse(localStorage.getItem(oldDraftKey)||'null')
+ if(v1&&v1.length===data.length&&data.every((s,k)=>v1[k].length===s.points.length&&v1[k].every(([x,y])=>inside(s,x,y)))){
+  data.forEach((s,k)=>s.points.forEach((p,j)=>{[p.x,p.y]=v1[k][j]}))
+  return 'Restored the last draft from this browser (older format)'
+ }
+ return ''
+}
+try{notice.textContent=restore()}catch{notice.textContent='Could not restore a local draft.'}
+
 data.forEach((s,k)=>{ship.add(new Option(s.name,k));let im=new Image;imgs.push(im);im.onload=()=>{if(i===k)draw()};im.src=s.src})
+function counts(){
+ return data.map((s,k)=>{const c=shipChanges(k);return s.name+' '+c.moved+(c.edited?' ~'+c.edited:'')+(c.added?' +'+c.added:'')+(c.deleted?' −'+c.deleted:'')}).join('  •  ')
+}
 function draw(){
- document.getElementById("summary").textContent="Changes from repository baseline • "+counts()
-let s=data[i];scale=Math.min(5,710/s.w,920/s.h);l=(910-s.w*scale)/2;t=83;c.height=Math.ceil(t+s.h*scale+102)
-let g=ctx;g.fillStyle='#101b2a';g.fillRect(0,0,c.width,c.height)
-function txt(str,x,y,col,size){g.fillStyle=col;g.font='bold '+size+'px Arial';g.fillText(str,x,y)}
-txt(s.name,23,42,'#ffffff',29);txt(s.w+' × '+s.h,24,66,'#aec0d3',15)
-txt('◎  Weapons',525,43,'#55efff',23);txt('◎  Engines',724,43,'#ffb548',23)
-g.fillStyle='#192738';g.fillRect(l,t,s.w*scale,s.h*scale);if(imgs[i].complete&&imgs[i].naturalWidth)g.drawImage(imgs[i],l,t,s.w*scale,s.h*scale)
-labels=[]
-if(!drag)stage.querySelectorAll(".handle").forEach(el=>el.remove())
-statusLine.textContent=s.name+'   •   '+s.points.filter((p,k)=>p.x!==orig[i].points[k].x||p.y!==orig[i].points[k].y).length+' moved'
-if(hidden)return
-let engines=s.points.filter(p=>p.id[0]=='E').sort((a,b)=>a.x-b.x)
-for(let p of s.points){
-let eng=p.id[0]=='E',x=l+p.x*scale,y=t+p.y*scale,col=eng?'#ffb548':'#55efff',a=eng?70+770*(engines.indexOf(p)+0.5)/Math.max(1,engines.length):x+(p.x<s.w/2-1?-52:52),b=eng?c.height-36:y+(-26)
-labels.push({p,x,y,a,b})
-// Touch gestures are decided before pointerdown. Only these small handles own a drag.
-if(!locked&&!drag)for(let [u,v,tag] of [[x,y,false],[a,b,true]]){
- const el=document.createElement('span')
- el.className=tag?'handle tag':'handle'
- el.style.left=u/c.width*100+'%'
- el.style.top=v/c.height*100+'%'
- el.title=p.desc
- el.onpointerdown=e=>begin(e,p)
- stage.appendChild(el)
+ document.getElementById("summary").textContent="Changes from repository baseline (moved ~edited +added −deleted) • "+counts()
+ let s=data[i];scale=Math.min(5,710/s.w,920/s.h);l=(910-s.w*scale)/2;t=83;c.height=Math.ceil(t+s.h*scale+102)
+ let g=ctx;g.fillStyle='#101b2a';g.fillRect(0,0,c.width,c.height)
+ function txt(str,x,y,col,size){g.fillStyle=col;g.font='bold '+size+'px Arial';g.fillText(str,x,y)}
+ txt(s.name,23,42,'#ffffff',29);txt(s.w+' × '+s.h,24,66,'#aec0d3',15)
+ txt('◎  Weapons',525,43,'#55efff',23);txt('◎  Engines',724,43,'#ffb548',23)
+ g.fillStyle='#192738';g.fillRect(l,t,s.w*scale,s.h*scale);if(imgs[i].complete&&imgs[i].naturalWidth)g.drawImage(imgs[i],l,t,s.w*scale,s.h*scale)
+ labels=[]
+ if(!drag)stage.querySelectorAll(".handle").forEach(el=>el.remove())
+ if(sel&&(!data[i].points.includes(sel)||sel.deleted))sel=null
+ const c0=shipChanges(i)
+ statusLine.textContent=s.name+'   •   '+c0.moved+' moved, '+c0.edited+' edited, '+c0.added+' added, '+c0.deleted+' deleted'+(sel?'   •   selected '+sel.desc:'')
+ del.disabled=!sel||hidden;edit.disabled=!sel||hidden||isEng(sel)
+ drawDeleted()
+ if(hidden)return
+ let pts=live(s),engines=pts.filter(isEng).sort((a,b)=>a.x-b.x)
+ for(let p of pts){
+  let eng=isEng(p),x=l+p.x*scale,y=t+p.y*scale,col=eng?'#ffb548':'#55efff',a=eng?70+770*(engines.indexOf(p)+0.5)/Math.max(1,engines.length):x+(p.x<s.w/2-1?-52:52),b=eng?c.height-36:y+(-26)
+  labels.push({p,x,y,a,b})
+  // Touch gestures are decided before pointerdown. Only these small handles own a drag.
+  if(!locked&&!drag)for(let [u,v,tag] of [[x,y,false],[a,b,true]]){
+   const el=document.createElement('span')
+   el.className=tag?'handle tag':'handle'
+   el.style.left=u/c.width*100+'%'
+   el.style.top=v/c.height*100+'%'
+   el.title=p.desc
+   el.onpointerdown=e=>begin(e,p)
+   stage.appendChild(el)
+  }
+  for(let [color,width] of [['#08101c',5],[p===sel?'#ffffff':col,2]]){
+   g.strokeStyle=color;g.lineWidth=width;g.beginPath();g.moveTo(x,y);g.lineTo(a,b);g.stroke()}
+ }
+ for(let {p,x,y,a,b} of labels){
+  let col=isEng(p)?'#ffb548':'#55efff'
+  if(p===sel){g.fillStyle='#ffffff';g.beginPath();g.roundRect(a-24,b-17,48,34,8);g.fill()}
+  g.fillStyle=col;g.beginPath();g.roundRect(a-21,b-14,42,28,6);g.fill();g.textAlign='center';txt(p.id,a,b+6,'#07131c',p.id.length>3?14:18);g.textAlign='left'
+  if(p.added){g.fillStyle='#7dff8a';g.beginPath();g.arc(a+19,b-12,5,0,7);g.fill()}
+  else if(edits(i,p)){g.fillStyle='#ff7de9';g.beginPath();g.arc(a+19,b-12,5,0,7);g.fill()}
+  g.strokeStyle='#06111e';g.lineWidth=6;g.beginPath();g.arc(x,y,p===sel?14:10,0,7);g.stroke();g.strokeStyle=p===sel?'#ffffff':col;g.lineWidth=3;g.stroke();g.fillStyle=col;g.beginPath();g.arc(x,y,3,0,7);g.fill()
+ }
 }
-for(let [color,width] of [['#08101c',5],[col,2]]){
-g.strokeStyle=color;g.lineWidth=width;g.beginPath();g.moveTo(x,y);g.lineTo(a,b);g.stroke()}
+function drawDeleted(){
+ const box=document.getElementById('deleted');box.textContent=''
+ const gone=data[i].points.filter(p=>p.deleted)
+ if(!gone.length)return
+ box.append('Deleted on this ship: ')
+ for(const p of gone){const b=document.createElement('button');b.textContent='Restore '+p.id+(p.slotId?' ('+p.slotId+')':'');b.title=p.desc;b.onclick=()=>{remember();delete p.deleted;sel=p;persist();draw()};box.append(b)}
 }
-for(let {p,x,y,a,b} of labels){
-let col=p.id[0]=='E'?'#ffb548':'#55efff'
-g.fillStyle=col;g.beginPath();g.roundRect(a-21,b-14,42,28,6);g.fill();g.textAlign='center';txt(p.id,a,b+6,'#07131c',18);g.textAlign='left'
-g.strokeStyle='#06111e';g.lineWidth=6;g.beginPath();g.arc(x,y,10,0,7);g.stroke();g.strokeStyle=col;g.lineWidth=3;g.stroke();g.fillStyle=col;g.beginPath();g.arc(x,y,3,0,7);g.fill()
-}}
+function remember(){historyList.push([i,structuredClone(data[i].points)])}
 function pos(e){let r=c.getBoundingClientRect();return [(e.clientX-r.left)*910/r.width,(e.clientY-r.top)*c.height/r.height]}
 function begin(e,p){
  if(locked||hidden||drag||e.isPrimary===false||e.button!==0)return
@@ -81,17 +153,130 @@ scrollOnly.onclick=()=>{
 c.onpointermove=e=>{if(!drag||drag.id!==e.pointerId)return;let [x,y]=pos(e),s=data[i];drag.p.x=Math.max(0,Math.min(s.w,drag.u+(x-drag.x)/scale));drag.p.y=Math.max(0,Math.min(s.h,drag.v+(y-drag.y)/scale));draw();statusLine.textContent=drag.p.desc+'   •   x '+drag.p.x.toFixed(1)+'   y '+drag.p.y.toFixed(1)}
 function end(e,cancel){
  if(!drag||e.pointerId!==drag.id)return
- if(cancel)data[i].points=drag.snapshot
- else if(drag.p.x!==drag.u||drag.p.y!==drag.v)historyList.push([i,drag.snapshot])
+ const p=drag.p
+ if(cancel){data[i].points=drag.snapshot;sel=null}
+ else if(p.x!==drag.u||p.y!==drag.v){historyList.push([i,drag.snapshot]);sel=p}
+ else sel=sel===p?null:p // a tap without movement toggles selection
  drag=null
  persist()
  draw()
 }
 c.onpointerup=e=>end(e,false)
 c.onpointercancel=c.onlostpointercapture=e=>end(e,true)
-ship.onchange=()=>{i=+ship.value;draw()}
-undo.onclick=()=>{if(!historyList.length)return;let [k,p]=historyList.pop();i=k;ship.value=k;data[k].points=p;persist();draw()}
-reset.onclick=()=>{historyList.push([i,data[i].points]);data[i].points=structuredClone(orig[i].points);persist();draw()}
+ship.onchange=()=>{i=+ship.value;sel=null;formEdit=null;weaponForm.hidden=true;draw()}
+undo.onclick=()=>{if(!historyList.length)return;let [k,p]=historyList.pop();i=k;ship.value=k;data[k].points=p;sel=null;persist();draw()}
+reset.onclick=()=>{remember();data[i].points=structuredClone(orig[i].points);sel=null;persist();draw()}
 toggle.onclick=()=>{hidden=!hidden;toggle.textContent=hidden?'Show markers':'Hide markers';draw()}
-save.onclick=()=>{let a=document.createElement('a');persist();a.download='His-Voice-corrections-'+new Date().toISOString().replace(/[:.]/g,'-')+'.json';a.href=URL.createObjectURL(new Blob([JSON.stringify(data.map(({name,hullId,w,h,cx,cy,points},k)=>({name,hullId,w,h,points:points.map((p,j)=>({...p,original:orig[k].points[j],location:[h-cy-p.y,cx-p.x]}))})),null,2)],{type:'application/json'}));document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+
+// ---- delete ----
+function deleteSelected(){
+ if(!sel||hidden)return
+ remember()
+ const s=data[i]
+ if(sel.added)s.points=s.points.filter(p=>p!==sel)
+ else sel.deleted=true
+ sel=null;persist();draw()
+}
+del.onclick=deleteSelected
+addEventListener('keydown',e=>{if((e.key=='Delete'||e.key=='Backspace')&&sel&&!/INPUT|SELECT/.test(document.activeElement.tagName)){e.preventDefault();deleteSelected()}})
+
+// ---- add ----
+const nextNum=(pts,prefix)=>1+Math.max(0,...pts.map(p=>p.id).filter(id=>id.startsWith(prefix)).map(id=>+id.slice(prefix.length)||0))
+// New markers are mirrored across the centre line from the selected marker of the same kind, or placed at the ship centre.
+function spot(s,from){
+ if(!from)return {x:s.cx??s.w/2,y:s.cy??s.h/2}
+ let x=s.w-from.x
+ if(Math.abs(x-from.x)<4)x=Math.min(s.w,from.x+12)
+ let y=from.y
+ // Nudge off a marker that already sits there (a symmetric partner), so both stay grabbable.
+ while(y<s.h&&live(s).some(p=>Math.hypot(p.x-x,p.y-y)<6))y=Math.min(s.h,y+8)
+ return {x,y}
+}
+function place(p){remember();data[i].points.push(p);sel=p;persist();draw()}
+addEngine.onclick=()=>{
+ if(hidden)return
+ const s=data[i],from=sel&&isEng(sel)?sel:null,n=nextNum(s.points,'E')
+ const style=from||live(s).find(isEng)
+ place({key:'a'+keySeq++,added:true,id:'E'+n,desc:'New engine E'+n+(style?' (style of '+style.id+')':''),styleFrom:style?style.id:null,...spot(s,from)})
+}
+function slotIds(s){return new Set([...orig[i].points,...s.points].map(p=>p.slotId).filter(Boolean))}
+function suggestSlot(s,from,type){
+ const used=slotIds(s)
+ let prefix,width=0
+ if(from){const m=from.slotId.match(/^(.*?)(\d*)$/);prefix=m[1];width=m[2].length}
+ else prefix={ENERGY:'E',BALLISTIC:'B',MISSILE:'M',SYSTEM:'SYS',LAUNCH_BAY:'LB'}[type]||'W'
+ for(let n=1;;n++){const id=prefix+String(n).padStart(width,'0');if(!used.has(id))return id}
+}
+let formFrom=null,formEdit=null
+function setType(t){if(![...fType.options].some(o=>o.value==t))fType.add(new Option(t));fType.value=t}
+addWeapon.onclick=()=>{
+ if(hidden)return
+ const s=data[i];formFrom=sel&&!isEng(sel)?sel:null;formEdit=null;fOk.textContent='Place slot';fSlot.disabled=false
+ const d=formFrom?specOf(formFrom):{}
+ fSize.value=d.size||'SMALL';setType(d.type||'ENERGY');fMount.value=d.mount||'TURRET'
+ fSlot.value=suggestSlot(s,formFrom,fType.value);fAngle.value='';fArc.value=''
+ fNote.textContent=formFrom?'Placed as a mirror of '+formFrom.slotId+'. Leave Angle and Arc blank to copy them from '+formFrom.slotId+' (angle mirrored).':'Placed at the ship centre. Leave Angle and Arc blank if you want them decided when the change is applied.'
+ weaponForm.hidden=false;fSlot.focus()
+}
+fType.onchange=()=>{if(!formFrom&&!formEdit)fSlot.value=suggestSlot(data[i],null,fType.value)}
+edit.onclick=()=>{
+ if(hidden||!sel||isEng(sel))return
+ formEdit=sel;formFrom=null
+ const d=specOf(sel)
+ fSize.value=d.size||'SMALL';setType(d.type||'ENERGY');fMount.value=d.mount||'TURRET'
+ fSlot.value=sel.slotId;fSlot.disabled=!sel.added
+ fAngle.value=sel.angle??'';fArc.value=sel.arc??''
+ fOk.textContent='Apply to '+sel.slotId
+ fNote.textContent=sel.added?'Editing new slot '+sel.slotId+'.':'Editing '+sel.slotId+'. Its slot ID stays the same so saves and variants keep working. Leave Angle and Arc blank to keep the current values.'
+ weaponForm.hidden=false;fType.focus()
+}
+fCancel.onclick=()=>{weaponForm.hidden=true}
+weaponForm.onsubmit=e=>{
+ e.preventDefault()
+ const s=data[i],slotId=fSlot.value.trim()
+ if(!slotId){fNote.textContent='Enter a slot ID.';return}
+ if(slotIds(s).has(slotId)&&!(formEdit&&slotId===formEdit.slotId)){fNote.textContent='Slot ID '+slotId+' is already used (or was used) on this hull. Pick another so saves and variants stay compatible.';return}
+ const num=v=>v.trim()===''?null:+v
+ const angle=num(fAngle.value),arc=num(fArc.value)
+ if((angle!=null&&!Number.isFinite(angle))||(arc!=null&&!(arc>=0&&arc<=360))){fNote.textContent='Angle must be a number and Arc between 0 and 360.';return}
+ weaponForm.hidden=true
+ if(formEdit){
+  const p=formEdit;if(!s.points.includes(p))return
+  remember()
+  Object.assign(p,{slotId,size:fSize.value,type:fType.value,mount:fMount.value,angle,arc})
+  if(p.added){p.desc=slotId+' '+p.size+' '+p.type+' '+p.mount+' (new)';if(p.template&&angle!=null&&arc!=null)p.template=null}
+  else{
+   // Drop fields that match the baseline so an edit back to the original counts as unchanged.
+   const was=parseDesc(orig[i].points[p.origIndex]);for(const f of ['size','type','mount'])if(p[f]===was[f])delete p[f]
+   for(const f of ['angle','arc'])if(p[f]==null)delete p[f]
+   const o=orig[i].points[p.origIndex],now=specOf(p);p.desc=edits(i,p)?slotId+' '+now.size+' '+now.type+' '+now.mount+' (edited)':o.desc
+  }
+  sel=p;persist();draw();return
+ }
+ const n=nextNum(s.points,'W')
+ place({key:'a'+keySeq++,added:true,id:'W'+n,slotId,size:fSize.value,type:fType.value,mount:fMount.value,angle,arc,
+  template:formFrom?{slotId:formFrom.slotId,mirrored:true}:null,
+  desc:slotId+' '+fSize.value+' '+fType.value+' '+fMount.value+' (new)',...spot(s,formFrom)})
+}
+
+// ---- export ----
+const loc=(s,p)=>[s.h-s.cy-p.y,s.cx-p.x]
+save.onclick=()=>{
+ let a=document.createElement('a');persist()
+ const out=data.map((s,k)=>{
+  const ch=shipChanges(k)
+  return{name:s.name,hullId:s.hullId,w:s.w,h:s.h,changes:ch,
+   points:live(s).map(p=>{
+    const {key,origIndex,deleted,added,...rest}=p,o=base(k,p)
+    return{...rest,status:added?'added':moved(k,p)?'moved':'unchanged',edits:edits(k,p),original:o?{id:o.id,...(o.slotId?{slotId:o.slotId}:{}),x:o.x,y:o.y,desc:o.desc}:null,location:loc(s,p)}
+   }),
+   deleted:s.points.filter(p=>p.deleted).map(p=>{const o=base(k,p);return{id:o.id,...(o.slotId?{slotId:o.slotId}:{engineIndex:o.engineIndex}),desc:o.desc,x:o.x,y:o.y,location:loc(s,o)}})
+  }
+ })
+ a.download='His-Voice-corrections-'+new Date().toISOString().replace(/[:.]/g,'-')+'.json'
+ a.href=URL.createObjectURL(new Blob([JSON.stringify({format:'alignment-corrections-v2',
+  notes:'Weapons match by slotId; baseline engines match by engineIndex (original array order). status = position change (added = new slot or engine, appended after the existing ones). edits = changed size, type, mount, angle or arc of an existing weapon slot, as {field:{from,to}} (from is null for angle and arc, which are not in the baseline). deleted = remove from the hull (retire weapon slot IDs; do not reuse them). Engines with styleFrom copy width, length, angle and style from that engine; weapons with template copy angle and arc (angle mirrored) unless given.',
+  hulls:out},null,2)],{type:'application/json'}))
+ document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+}
 </script>
