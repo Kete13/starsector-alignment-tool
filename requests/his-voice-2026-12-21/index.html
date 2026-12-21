@@ -1,27 +1,24 @@
 <!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>His-Voice • Mount alignment</title>
-<style>body{margin:16px auto;max-width:910px;background:#0d141e;color:white;font:16px system-ui}button,select,input{font:inherit;background:#22334a;color:white;border:1px solid #536882;border-radius:6px;padding:7px;margin:3px;cursor:pointer}input{cursor:text;width:5.5em}canvas{image-rendering:pixelated;width:100%;display:block;touch-action:pan-y pinch-zoom}#stage{position:relative;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}.handle{position:absolute;transform:translate(-50%,-50%);touch-action:none;cursor:grab;border-radius:50%;width:max(21px,2.9%);height:auto;aspect-ratio:1}.tag{border-radius:6px;width:max(26px,4.8%);aspect-ratio:1.35}#scrollOnly[aria-pressed=true]{background:#a45418}button,select,input{min-height:44px}button:disabled{opacity:.45;cursor:default}#statusLine{min-height:2.5em;margin-bottom:0}body{padding:0 6px 48px}p{margin:8px;color:#c2d3e6}#save{background:#14645d}#addEngine{border-color:#ffb548}#addWeapon{border-color:#55efff}#del{background:#6b2230}#edit{border-color:#55efff}#weaponForm{border:1px solid #55efff;border-radius:8px;margin:8px 3px;padding:6px}#weaponForm label{display:inline-block;margin:3px 6px 3px 3px;color:#c2d3e6}#deleted button{min-height:36px;padding:4px 8px;font-size:14px}#flames[aria-pressed=false]{opacity:.7}#engineForm{position:sticky;bottom:0;z-index:5;background:#0d141ef0;border:1px solid #ffb548;border-radius:8px;margin:6px 0 0;padding:2px 6px;font-size:13px}#engineForm .row{display:flex;align-items:center;gap:4px;margin:1px 0}#engineForm .row>span{flex:0 0 4.6em;color:#c2d3e6}#engineForm input,#engineForm select,#engineForm button{min-height:30px;margin:1px;font-size:13px}#engineForm input[type=range]{flex:1;min-width:40px;padding:0;accent-color:#ffb548}#engineForm input[type=number]{width:3.6em;padding:2px 4px}#engineForm select,#engineForm button{padding:2px 6px}#engineForm input[type=color]{width:2.4em;padding:1px}#engineForm p{margin:2px;font-size:12px}#engineForm.min .body{display:none}#eTitle{flex:1;cursor:pointer}.tip{border-radius:3px;width:max(24px,3.2%)}</style>
+<style>body{margin:16px auto;max-width:910px;background:#0d141e;color:white;font:16px system-ui}button,select,input{font:inherit;background:#22334a;color:white;border:1px solid #536882;border-radius:6px;padding:7px;margin:3px;cursor:pointer}input{cursor:text;width:5.5em}canvas{image-rendering:pixelated;width:100%;display:block;touch-action:pan-y pinch-zoom}#stage{position:relative;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}.handle{position:absolute;transform:translate(-50%,-50%);touch-action:none;cursor:grab;border-radius:50%;width:max(21px,2.9%);height:auto;aspect-ratio:1}.tag{border-radius:6px;width:max(26px,4.8%);aspect-ratio:1.35}#scrollOnly[aria-pressed=true]{background:#a45418}button,select,input{min-height:44px}button:disabled{opacity:.45;cursor:default}#statusLine{min-height:2.5em;margin-bottom:0}body{padding:0 6px 48px}p{margin:8px;color:#c2d3e6}#save{background:#14645d}#addEngine{border-color:#ffb548}#addWeapon{border-color:#55efff}#deleted button{min-height:36px;padding:4px 8px;font-size:14px}#flames[aria-pressed=false]{opacity:.7}#panel{position:sticky;bottom:0;z-index:5;background:#0d141ef0;border:1px solid #ffb548;border-radius:8px;margin:6px 0 0;padding:2px 6px;font-size:13px}#panel .row{display:flex;align-items:center;gap:4px;margin:1px 0}#panel .row>span{flex:0 0 4.6em;color:#c2d3e6}#panel input,#panel select,#panel button{min-height:30px;margin:1px;font-size:13px}#panel input[type=range]{flex:1;min-width:40px;padding:0;accent-color:#ffb548}#panel input[type=number]{width:3.6em;padding:2px 4px}#panel select,#panel button{padding:2px 6px}#panel input[type=color]{width:2.4em;padding:1px}#panel p{margin:2px;font-size:12px}#panel.min .body{display:none}#pTitle{flex:1;cursor:pointer}#pDel{background:#6b2230}#mirLabel{display:flex;align-items:center;gap:2px;padding:0 6px;border:1px solid #536882;border-radius:6px;min-height:30px;cursor:pointer}#mirLabel input{width:auto;min-height:0;margin:0}#mirLabel.on{background:#2d5a3a;border-color:#7dff8a}#panel .wrow>label{flex:1;display:flex;align-items:center;gap:3px;color:#c2d3e6}#panel .wrow select,#panel .wrow input{flex:1;min-width:0;padding:3px 6px}.tip{border-radius:3px;width:max(24px,3.2%)}</style>
 <select id=ship></select><button id=undo>Undo</button><button id=reset>Reset ship</button><button id=scrollOnly aria-pressed="false">Scroll only</button><button id=toggle>Hide markers</button><button id=flames aria-pressed=true>Hide flames</button><button id=save>Save all corrections</button><br>
-<button id=addEngine>+ Engine</button><button id=addWeapon>+ Weapon slot</button><button id=edit disabled>Edit slot</button><button id=del disabled>Delete selected</button>
-<form id=weaponForm hidden>
-<label>Slot ID <input id=fSlot required></label>
-<label>Size <select id=fSize><option>SMALL<option>MEDIUM<option>LARGE</select></label>
-<label>Type <select id=fType><option>ENERGY<option>BALLISTIC<option>MISSILE<option>HYBRID<option>SYNERGY<option>COMPOSITE<option>UNIVERSAL<option>SYSTEM<option>BUILT_IN<option>DECORATIVE<option>LAUNCH_BAY</select></label>
-<label>Mount <select id=fMount><option>TURRET<option>HARDPOINT<option>HIDDEN</select></label>
-<label>Angle <input id=fAngle type=number step=any placeholder=copy></label>
-<label>Arc <input id=fArc type=number step=any min=0 max=360 placeholder=copy></label>
-<button id=fOk type=submit>Place slot</button><button id=fCancel type=button>Cancel</button>
-<p id=fNote></p>
-</form>
-<p>Swipe on the ship to scroll. Drag a ring or label to move it. Tap a ring or label to select it, then Delete selected to remove it, or Edit slot to change a weapon slot's type, size, mount, angle or arc. With a marker selected, + Engine or + Weapon slot places a mirrored copy. Select an engine to see and change its flame width, length, angle, contrail and colour in the panel at the bottom; drag the white diamond at the flame tip to set length and angle. Turn on Scroll only to swipe anywhere. Switch ships to continue. Save the JSON before closing and attach it in chat.</p><p id="summary"></p><p id="storage"></p><p id=statusLine></p><p id=deleted></p><div id=stage><canvas id=c width=910></canvas></div>
-<form id=engineForm hidden onsubmit="return false">
-<div class=row><b id=eTitle title="Tap to collapse or expand"></b><button type=button id=eAll title="Copy width, length, contrail and style to every engine on this hull (angles are kept)">Copy to all</button><button type=button id=eReset>Reset</button></div>
+<button id=addEngine>+ Engine</button><button id=addWeapon>+ Weapon slot</button>
+<p>Swipe on the ship to scroll. Drag a ring or label to move it. Tap a ring or label to select it: the panel at the bottom shows its settings (weapon slot ID, size, type, mount, angle, arc; engine width, length, angle, contrail, style and colour) and Delete. Drag the white diamond at a flame tip to set length and angle. Turn on Mirror in the panel to apply every change to the matching slot on the other side (same kind and settings, at or near the mirrored position). With a marker selected, + Engine or + Weapon slot places a mirrored copy. Turn on Scroll only to swipe anywhere. Switch ships to continue. Save the JSON before closing and attach it in chat.</p><p id="summary"></p><p id="storage"></p><p id=statusLine></p><p id=deleted></p><div id=stage><canvas id=c width=910></canvas></div>
+<form id=panel hidden onsubmit="return false">
+<div class=row><b id=pTitle title="Tap to collapse or expand"></b><label id=mirLabel title="Apply every change to the matching slot on the other side"><input type=checkbox id=mirror><span id=mirText>Mirror</span></label><button type=button id=pReset>Reset</button><button type=button id=pDel>Delete</button></div>
 <div class=body>
+<div id=wRows>
+<div class="row wrow"><label>Slot <input id=wSlot></label><label>Size <select id=wSize><option>SMALL<option>MEDIUM<option>LARGE</select></label></div>
+<div class="row wrow"><label>Type <select id=wType><option>ENERGY<option>BALLISTIC<option>MISSILE<option>HYBRID<option>SYNERGY<option>COMPOSITE<option>UNIVERSAL<option>SYSTEM<option>BUILT_IN<option>DECORATIVE<option>LAUNCH_BAY</select></label><label>Mount <select id=wMount><option>TURRET<option>HARDPOINT<option>HIDDEN</select></label></div>
+<div class="row wrow"><label>Angle <input id=wAngle type=number step=any placeholder=unchanged></label><label>Arc <input id=wArc type=number step=any min=0 max=360 placeholder=unchanged></label></div>
+</div>
+<div id=eRows>
 <div class=row><span>Width</span><input type=range id=rWidth min=1 max=60 step=1><input type=number id=nWidth min=0 step=any></div>
 <div class=row><span>Length</span><input type=range id=rLength min=1 max=200 step=1><input type=number id=nLength min=0 step=any></div>
 <div class=row><span>Angle</span><input type=range id=rAngle min=0 max=359 step=1><input type=number id=nAngle step=any></div>
 <div class=row><span>Contrail</span><input type=range id=rContrailSize min=0 max=200 step=1><input type=number id=nContrailSize min=0 step=any></div>
-<div class=row><span>Style</span><select id=eStyle><option>LOW_TECH<option>MIDLINE<option>HIGH_TECH<option value=CUSTOM>CUSTOM</select><span id=eColours style="flex:1;display:flex;align-items:center;gap:3px"><input type=color id=eColor title="Flame colour"><input type=range id=eAlpha min=0 max=255 step=1 title="Flame opacity"><input type=color id=eTrail title="Contrail colour"></span></div>
-<p id=eNote></p>
+<div class=row><span>Style</span><select id=eStyle><option>LOW_TECH<option>MIDLINE<option>HIGH_TECH<option value=CUSTOM>CUSTOM</select><span id=eColours style="flex:1;display:flex;align-items:center;gap:3px"><input type=color id=eColor title="Flame colour"><input type=range id=eAlpha min=0 max=255 step=1 title="Flame opacity"><input type=color id=eTrail title="Contrail colour"></span><button type=button id=eAll title="Copy width, length, contrail and style to every engine on this hull (angles are kept)">Copy to all</button></div>
+</div>
+<p id=pNote></p>
 </div>
 </form>
 <script src="hv-alignment-data-1.js?v=5925580"></script>
@@ -120,9 +117,8 @@ function draw(){
  if(sel&&(!data[i].points.includes(sel)||sel.deleted))sel=null
  const c0=shipChanges(i)
  statusLine.textContent=s.name+'   •   '+c0.moved+' moved, '+c0.edited+' edited, '+c0.added+' added, '+c0.deleted+' deleted'+(sel?'   •   selected '+sel.desc:'')
- del.disabled=!sel||hidden;edit.disabled=!sel||hidden||isEng(sel)
  drawDeleted()
- syncEngineForm()
+ syncPanel()
  if(showFlames)for(const p of live(s).filter(isEng))drawFlame(g,p,p===sel&&!hidden)
  if(hidden)return
  let pts=live(s),engines=pts.filter(isEng).sort((a,b)=>a.x-b.x)
@@ -155,6 +151,10 @@ function draw(){
   else if(edits(i,p)){g.fillStyle='#ff7de9';g.beginPath();g.arc(a+19,b-12,5,0,7);g.fill()}
   g.strokeStyle='#06111e';g.lineWidth=6;g.beginPath();g.arc(x,y,p===sel?14:10,0,7);g.stroke();g.strokeStyle=p===sel?'#ffffff':col;g.lineWidth=3;g.stroke();g.fillStyle=col;g.beginPath();g.arc(x,y,3,0,7);g.fill()
  }
+ // The matching slot that Mirror will change too: dashed white ring and a dashed line across the centre.
+ const m=drag?drag.m:mate(),from=drag?drag.p:sel
+ if(m&&from){const x=l+m.x*scale,y=t+m.y*scale;g.setLineDash([5,4]);g.strokeStyle='#ffffff';g.lineWidth=2;g.beginPath();g.arc(x,y,15,0,7);g.stroke()
+  g.strokeStyle='rgba(255,255,255,.45)';g.beginPath();g.moveTo(l+from.x*scale,t+from.y*scale);g.lineTo(x,y);g.stroke();g.setLineDash([])}
 }
 function drawDeleted(){
  const box=document.getElementById('deleted');box.textContent=''
@@ -169,7 +169,8 @@ function begin(e,p,kind='move'){
  if(locked||hidden||drag||e.isPrimary===false||e.button!==0)return
  let [x,y]=pos(e)
  c.setPointerCapture(e.pointerId)
- drag={p,x,y,u:p.x,v:p.y,kind,id:e.pointerId,snapshot:structuredClone(data[i].points),eng:p.eng&&{...p.eng}}
+ const m=p===sel?mate():null
+ drag={p,x,y,u:p.x,v:p.y,kind,id:e.pointerId,snapshot:structuredClone(data[i].points),eng:p.eng&&{...p.eng},m,mu:m&&m.x,mv:m&&m.y}
 }
 scrollOnly.onclick=()=>{
  locked=!locked
@@ -183,9 +184,13 @@ c.onpointermove=e=>{if(!drag||drag.id!==e.pointerId)return;let [x,y]=pos(e),s=da
   const vx=x-(l+drag.p.x*scale),vy=y-(t+drag.p.y*scale)
   drag.p.eng.length=Math.max(1,Math.round(Math.hypot(vx,vy)/scale))
   drag.p.eng.angle=(Math.round(Math.atan2(-vx,-vy)*180/Math.PI)+360)%360
+  if(drag.m)copyEng(drag.p,drag.m)
   draw();statusLine.textContent=drag.p.id+'   •   length '+drag.p.eng.length+'   angle '+drag.p.eng.angle;return
  }
-drag.p.x=Math.max(0,Math.min(s.w,drag.u+(x-drag.x)/scale));drag.p.y=Math.max(0,Math.min(s.h,drag.v+(y-drag.y)/scale));draw();statusLine.textContent=drag.p.desc+'   •   x '+drag.p.x.toFixed(1)+'   y '+drag.p.y.toFixed(1)}
+drag.p.x=Math.max(0,Math.min(s.w,drag.u+(x-drag.x)/scale));drag.p.y=Math.max(0,Math.min(s.h,drag.v+(y-drag.y)/scale))
+ // Mirror: the matching slot moves by the same amount, flipped left-right.
+ if(drag.m){drag.m.x=Math.max(0,Math.min(s.w,drag.mu-(drag.p.x-drag.u)));drag.m.y=Math.max(0,Math.min(s.h,drag.mv+(drag.p.y-drag.v)))}
+ draw();statusLine.textContent=drag.p.desc+'   •   x '+drag.p.x.toFixed(1)+'   y '+drag.p.y.toFixed(1)}
 function end(e,cancel){
  if(!drag||e.pointerId!==drag.id)return
  const p=drag.p
@@ -199,7 +204,7 @@ function end(e,cancel){
 }
 c.onpointerup=e=>end(e,false)
 c.onpointercancel=c.onlostpointercapture=e=>end(e,true)
-ship.onchange=()=>{i=+ship.value;sel=null;formEdit=null;weaponForm.hidden=true;draw()}
+ship.onchange=()=>{i=+ship.value;sel=null;draw()}
 undo.onclick=()=>{if(!historyList.length)return;let [k,p]=historyList.pop();i=k;ship.value=k;data[k].points=p;sel=null;persist();draw()}
 reset.onclick=()=>{remember();data[i].points=structuredClone(orig[i].points);sel=null;persist();draw()}
 toggle.onclick=()=>{hidden=!hidden;toggle.textContent=hidden?'Show markers':'Hide markers';draw()}
@@ -207,13 +212,13 @@ toggle.onclick=()=>{hidden=!hidden;toggle.textContent=hidden?'Show markers':'Hid
 // ---- delete ----
 function deleteSelected(){
  if(!sel||hidden)return
+ const m=mate()
  remember()
  const s=data[i]
- if(sel.added)s.points=s.points.filter(p=>p!==sel)
- else sel.deleted=true
+ for(const p of [sel,m].filter(Boolean)){if(p.added)s.points=s.points.filter(q=>q!==p);else p.deleted=true}
  sel=null;persist();draw()
 }
-del.onclick=deleteSelected
+pDel.onclick=deleteSelected
 addEventListener('keydown',e=>{if((e.key=='Delete'||e.key=='Backspace')&&sel&&!/INPUT|SELECT/.test(document.activeElement.tagName)){e.preventDefault();deleteSelected()}})
 
 // ---- add ----
@@ -245,57 +250,86 @@ function suggestSlot(s,from,type){
  else prefix={ENERGY:'E',BALLISTIC:'B',MISSILE:'M',SYSTEM:'SYS',LAUNCH_BAY:'LB'}[type]||'W'
  for(let n=1;;n++){const id=prefix+String(n).padStart(width,'0');if(!used.has(id))return id}
 }
-let formFrom=null,formEdit=null
-function setType(t){if(![...fType.options].some(o=>o.value==t))fType.add(new Option(t));fType.value=t}
+function setType(t){if(![...wType.options].some(o=>o.value==t))wType.add(new Option(t));wType.value=t}
+// New weapon slots are placed straight away and then edited in the panel.
 addWeapon.onclick=()=>{
  if(hidden)return
- const s=data[i];formFrom=sel&&!isEng(sel)?sel:null;formEdit=null;fOk.textContent='Place slot';fSlot.disabled=false
- const d=formFrom?specOf(formFrom):{}
- fSize.value=d.size||'SMALL';setType(d.type||'ENERGY');fMount.value=d.mount||'TURRET'
- fSlot.value=suggestSlot(s,formFrom,fType.value);fAngle.value='';fArc.value=''
- fNote.textContent=formFrom?'Placed as a mirror of '+formFrom.slotId+'. Leave Angle and Arc blank to copy them from '+formFrom.slotId+' (angle mirrored).':'Placed at the ship centre. Leave Angle and Arc blank if you want them decided when the change is applied.'
- weaponForm.hidden=false;fSlot.focus()
+ const s=data[i],from=sel&&!isEng(sel)?sel:null
+ const d=from?specOf(from):{size:'SMALL',type:'ENERGY',mount:'TURRET'}
+ const slotId=suggestSlot(s,from,d.type),n=nextNum(s.points,'W')
+ const angle=from&&from.angle!=null?mirWAng(from.angle):null,arc=from&&from.arc!=null?from.arc:null
+ place({key:'a'+keySeq++,added:true,id:'W'+n,slotId,size:d.size,type:d.type,mount:d.mount,angle,arc,
+  template:from&&(angle==null||arc==null)?{slotId:from.slotId,mirrored:true}:null,
+  desc:slotId+' '+d.size+' '+d.type+' '+d.mount+' (new)',...spot(s,from)})
 }
-fType.onchange=()=>{if(!formFrom&&!formEdit)fSlot.value=suggestSlot(data[i],null,fType.value)}
-edit.onclick=()=>{
- if(hidden||!sel||isEng(sel))return
- formEdit=sel;formFrom=null
- const d=specOf(sel)
- fSize.value=d.size||'SMALL';setType(d.type||'ENERGY');fMount.value=d.mount||'TURRET'
- fSlot.value=sel.slotId;fSlot.disabled=!sel.added
- fAngle.value=sel.angle??'';fArc.value=sel.arc??''
- fOk.textContent='Apply to '+sel.slotId
- fNote.textContent=sel.added?'Editing new slot '+sel.slotId+'.':'Editing '+sel.slotId+'. Its slot ID stays the same so saves and variants keep working. Leave Angle and Arc blank to keep the current values.'
- weaponForm.hidden=false;fType.focus()
+// Keep only real differences from the baseline, so changing a slot back counts as unchanged.
+function normWeapon(p){
+ if(p.added){p.desc=p.slotId+' '+p.size+' '+p.type+' '+p.mount+' (new)';if(p.template&&p.angle!=null&&p.arc!=null)p.template=null;return}
+ const o=orig[i].points[p.origIndex],was=parseDesc(o)
+ for(const f of ['size','type','mount'])if(p[f]===was[f])delete p[f]
+ for(const f of ['angle','arc'])if(p[f]==null)delete p[f]
+ const now=specOf(p);p.desc=edits(i,p)?p.slotId+' '+now.size+' '+now.type+' '+now.mount+' (edited)':o.desc
 }
-fCancel.onclick=()=>{weaponForm.hidden=true}
-weaponForm.onsubmit=e=>{
- e.preventDefault()
- const s=data[i],slotId=fSlot.value.trim()
- if(!slotId){fNote.textContent='Enter a slot ID.';return}
- if(slotIds(s).has(slotId)&&!(formEdit&&slotId===formEdit.slotId)){fNote.textContent='Slot ID '+slotId+' is already used (or was used) on this hull. Pick another so saves and variants stay compatible.';return}
+function syncWeapon(p,ch){
+ const d=specOf(p),act=document.activeElement
+ wSize.value=d.size||'SMALL';setType(d.type||'ENERGY');wMount.value=d.mount||'TURRET'
+ if(act!==wSlot)wSlot.value=p.slotId;wSlot.disabled=!p.added
+ wSlot.title=p.added?'Slot ID of this new slot':'Existing slot IDs stay the same so saves and variants keep working'
+ if(act!==wAngle)wAngle.value=p.angle??'';if(act!==wArc)wArc.value=p.arc??''
+ wAngle.placeholder=wArc.placeholder=p.added&&p.template?'copy':'unchanged'
+ pNote.textContent=ch?'Changed: '+Object.keys(ch).join(', ')+'.':p.added?(p.template?'Blank angle/arc copy '+p.template.slotId+' (angle mirrored).':'New slot.'):'Blank angle/arc keep the current values.'
+}
+function weaponChange(){
+ const p=sel;if(!p||isEng(p))return
  const num=v=>v.trim()===''?null:+v
- const angle=num(fAngle.value),arc=num(fArc.value)
- if((angle!=null&&!Number.isFinite(angle))||(arc!=null&&!(arc>=0&&arc<=360))){fNote.textContent='Angle must be a number and Arc between 0 and 360.';return}
- weaponForm.hidden=true
- if(formEdit){
-  const p=formEdit;if(!s.points.includes(p))return
-  remember()
-  Object.assign(p,{slotId,size:fSize.value,type:fType.value,mount:fMount.value,angle,arc})
-  if(p.added){p.desc=slotId+' '+p.size+' '+p.type+' '+p.mount+' (new)';if(p.template&&angle!=null&&arc!=null)p.template=null}
-  else{
-   // Drop fields that match the baseline so an edit back to the original counts as unchanged.
-   const was=parseDesc(orig[i].points[p.origIndex]);for(const f of ['size','type','mount'])if(p[f]===was[f])delete p[f]
-   for(const f of ['angle','arc'])if(p[f]==null)delete p[f]
-   const o=orig[i].points[p.origIndex],now=specOf(p);p.desc=edits(i,p)?slotId+' '+now.size+' '+now.type+' '+now.mount+' (edited)':o.desc
-  }
-  sel=p;persist();draw();return
- }
- const n=nextNum(s.points,'W')
- place({key:'a'+keySeq++,added:true,id:'W'+n,slotId,size:fSize.value,type:fType.value,mount:fMount.value,angle,arc,
-  template:formFrom?{slotId:formFrom.slotId,mirrored:true}:null,
-  desc:slotId+' '+fSize.value+' '+fType.value+' '+fMount.value+' (new)',...spot(s,formFrom)})
+ const angle=num(wAngle.value),arc=num(wArc.value)
+ if((angle!=null&&!Number.isFinite(angle))||(arc!=null&&!(arc>=0&&arc<=360))){pNote.textContent='Angle must be a number and Arc between 0 and 360.';return}
+ const m=mate(),spec={size:wSize.value,type:wType.value,mount:wMount.value,angle,arc}
+ remember()
+ Object.assign(p,spec);normWeapon(p)
+ if(m){Object.assign(m,{...spec,angle:mirWAng(angle)});normWeapon(m)}
+ persist();draw()
 }
+wSize.onchange=wType.onchange=wMount.onchange=wAngle.onchange=wArc.onchange=weaponChange
+wSlot.onchange=()=>{
+ const p=sel;if(!p||!p.added)return
+ const id=wSlot.value.trim()
+ if(!id||(id!==p.slotId&&slotIds(data[i]).has(id))){pNote.textContent=id?'Slot ID '+id+' is already used (or was used) on this hull. Pick another so saves and variants stay compatible.':'Enter a slot ID.';wSlot.value=p.slotId;return}
+ remember();p.slotId=id;normWeapon(p);persist();draw()
+}
+
+// ---- mirror ----
+// The matching slot is on the other side of the vertical centre line, the same kind with the same settings,
+// and at (or within a few pixels of) the selected slot's mirrored position.
+let mirrorOn=(()=>{try{return localStorage.getItem('alignment-tool:mirror')==='1'}catch{return false}})()
+const mirAng=a=>(360-a)%360 // engine angles, 0-359
+const mirWAng=a=>a==null?null:(a===0?0:-a) // weapon angles, -180 to 180
+const angDiff=(a,b)=>Math.abs(((a-b)%360+540)%360-180)
+const same=(a,b)=>JSON.stringify(a??null)===JSON.stringify(b??null)
+function sameSettings(p,q){
+ if(isEng(p)!==isEng(q))return false
+ if(isEng(p)){const a=p.eng,b=q.eng;return ['width','length','contrailSize','style','engineColor','contrailColor'].every(f=>same(a[f],b[f]))&&angDiff(a.angle,mirAng(b.angle))<=1}
+ const a=specOf(p),b=specOf(q)
+ if(a.size!==b.size||a.type!==b.type||a.mount!==b.mount)return false
+ // Angle and arc are only known once set here; compare them when both slots have them.
+ if(p.arc!=null&&q.arc!=null&&p.arc!==q.arc)return false
+ if(p.angle!=null&&q.angle!=null&&angDiff(p.angle,mirWAng(q.angle))>1)return false
+ return true
+}
+function partnerOf(p){
+ if(!p||p.deleted)return null
+ const s=data[i],mid=s.w/2,mx=s.w-p.x,tol=Math.max(4,s.w*.05)
+ if(Math.abs(p.x-mid)<.5)return null // on the centre line: nothing opposite
+ let best=null,bd=Infinity
+ for(const q of live(s)){
+  if(q===p||(q.x-mid)*(p.x-mid)>=0||!sameSettings(p,q))continue
+  const d=Math.hypot(q.x-mx,q.y-p.y);if(d<=tol&&d<bd){bd=d;best=q}
+ }
+ return best
+}
+const mate=()=>mirrorOn&&sel?partnerOf(sel):null
+// Engines that match already share every setting, so copying gives the matching engine the same change; its angle is flipped.
+function copyEng(p,m){m.eng={...structuredClone(p.eng),angle:mirAng(p.eng.angle)}}
 
 // ---- engine flames ----
 let showFlames=true
@@ -330,20 +364,27 @@ flames.onclick=()=>{showFlames=!showFlames;flames.setAttribute('aria-pressed',St
 const NUM=['Width','Length','Angle','ContrailSize'],key=n=>n[0].toLowerCase()+n.slice(1)
 const hex=c=>'#'+c.slice(0,3).map(v=>v.toString(16).padStart(2,'0')).join('')
 const unhex=(h,a)=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16),a]
-function syncEngineForm(){
- const p=sel&&isEng(sel)&&!hidden?sel:null
- engineForm.hidden=!p;if(!p)return
- const e=p.eng,ch=edits(i,p)
- eTitle.textContent=(engineForm.classList.contains('min')?'▸ ':'▾ ')+p.id+(p.added?' (new)':ch?' (edited)':'')
+function syncPanel(){
+ const p=sel&&!hidden?sel:null
+ panel.hidden=!p;if(!p)return
+ const ch=edits(i,p),m=mate(),eng=isEng(p)
+ pTitle.textContent=(panel.classList.contains('min')?'▸ ':'▾ ')+p.id+(p.slotId?' '+p.slotId:'')+(p.added?' (new)':ch?' (edited)':'')
+ panel.style.borderColor=eng?'#ffb548':'#55efff'
+ mirror.checked=mirrorOn;mirLabel.classList.toggle('on',mirrorOn)
+ mirText.textContent=mirrorOn?(m?'Mirror ↔ '+m.id+(m.slotId?' '+m.slotId:''):'Mirror: no match'):'Mirror'
+ wRows.hidden=eng;eRows.hidden=!eng
+ pReset.disabled=!ch&&!(p.added&&eng)
+ if(!eng){syncWeapon(p,ch);return}
+ const e=p.eng
  for(const n of NUM){const el=window['n'+n];if(document.activeElement!==el)el.value=e[key(n)];window['r'+n].value=e[key(n)]}
  eStyle.value=e.style=='CUSTOM'||STYLE_COL[e.style]?e.style:'CUSTOM'
  eColours.style.display=e.style=='CUSTOM'?'':'none'
  eColor.value=hex(engCol(e));eAlpha.value=engCol(e)[3]??255;eTrail.value=hex(trailCol(e))
- eNote.textContent=(e.style=='CUSTOM'?'Flame colour, opacity, contrail colour. ':'Style colours are approximate. ')+(ch?'Changed: '+Object.keys(ch).join(', ')+'.':'')
+ pNote.textContent=(e.style=='CUSTOM'?'Flame colour, opacity, contrail colour. ':'Style colours are approximate. ')+(ch?'Changed: '+Object.keys(ch).join(', ')+'.':'')
 }
 // One undo step per slider gesture or typed value.
-let engEditing=false
-function engChange(fn){const p=sel;if(!p||!isEng(p))return;if(!engEditing){remember();engEditing=true};fn(p.eng);draw()}
+let engEditing=false,engMate=null
+function engChange(fn){const p=sel;if(!p||!isEng(p))return;if(!engEditing){engMate=mate();remember();engEditing=true};fn(p.eng);if(engMate)copyEng(p,engMate);draw()}
 function engDone(){if(engEditing){engEditing=false;persist();draw()}}
 for(const n of NUM){
  const f=key(n)
@@ -360,17 +401,25 @@ eAll.onclick=()=>{
  remember()
  const {angle,...rest}=p.eng
  for(const q of live(data[i]).filter(isEng))if(q!==p)q.eng={...structuredClone(rest),angle:q.eng.angle}
- persist();draw();eNote.textContent='Copied to all engines on '+data[i].name+' (angles kept).'
+ persist();draw();pNote.textContent='Copied to all engines on '+data[i].name+' (angles kept).'
 }
 // A tap on a marker can open this panel under the finger; the browser's follow-up mouse/click events would then hit a slider.
 let lastTap=0
-for(const ev of ['mousedown','mouseup','click','touchstart'])engineForm.addEventListener(ev,e=>{if(performance.now()-lastTap<700){e.preventDefault();e.stopPropagation()}},true)
-eTitle.onclick=()=>{engineForm.classList.toggle('min');syncEngineForm()}
-eReset.onclick=()=>{
- const p=sel;if(!p||!isEng(p))return
- const o=base(i,p),src=o?o.eng:(live(data[i]).find(q=>q.id===p.styleFrom)?.eng||DEFAULT_ENG)
- remember();p.eng=structuredClone(src);persist();draw()
+for(const ev of ['mousedown','mouseup','click','touchstart'])panel.addEventListener(ev,e=>{if(performance.now()-lastTap<450){e.preventDefault();e.stopPropagation()}},true)
+pTitle.onclick=()=>{panel.classList.toggle('min');syncPanel()}
+// Reset puts the selected marker's settings (not its position) back to the baseline; with Mirror, its match is reset too.
+function resetSettings(p){
+ const o=base(i,p)
+ if(isEng(p)){p.eng=structuredClone(o?o.eng:(live(data[i]).find(q=>q.id===p.styleFrom)?.eng||DEFAULT_ENG));return}
+ if(o){for(const f of ['size','type','mount','angle','arc'])delete p[f];p.desc=o.desc}
 }
+pReset.onclick=()=>{
+ const p=sel;if(!p)return
+ const m=mate();remember()
+ for(const q of [p,m].filter(Boolean))resetSettings(q)
+ persist();draw()
+}
+mirror.onchange=()=>{mirrorOn=mirror.checked;try{localStorage.setItem('alignment-tool:mirror',mirrorOn?'1':'0')}catch{}draw()}
 
 // ---- export ----
 const loc=(s,p)=>[s.h-s.cy-p.y,s.cx-p.x]
