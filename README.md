@@ -1,11 +1,7 @@
-# Project name
+# Starsector alignment tool
 
-What this project is and what it does.
+Each new request gets a distinct dated folder under `requests/`, containing an editor, embedded sprite snapshot, baseline coordinates and provenance. Never overwrite previous requests. Use unique draft keys and export filenames. Preserve hull IDs, weapon slot IDs and original engine array order. Apply corrections to the source mod only after approval.
 
-## Setup
+- [His Voice — 2026-12-21](requests/his-voice-2026-12-21/index.html): 43 hulls.
 
-How to install or set it up.
-
-## Usage
-
-How to run or use it.
+Open request HTML locally from a complete checkout. Private repository browser hosting is not configured.
