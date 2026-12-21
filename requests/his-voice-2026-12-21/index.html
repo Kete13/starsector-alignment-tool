@@ -1,10 +1,10 @@
 <!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>His-Voice • Mount alignment</title>
-<style>body{margin:16px auto;max-width:910px;background:#0d141e;color:white;font:16px system-ui}button,select,input{font:inherit;background:#22334a;color:white;border:1px solid #536882;border-radius:6px;padding:7px;margin:3px;cursor:pointer}input{cursor:text;width:5.5em}canvas{image-rendering:pixelated;width:100%;display:block;touch-action:pan-y pinch-zoom}#stage{position:relative;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}.handle{position:absolute;transform:translate(-50%,-50%);touch-action:none;cursor:grab;border-radius:50%;width:max(21px,2.9%);height:auto;aspect-ratio:1}.tag{border-radius:6px;width:max(26px,4.8%);aspect-ratio:1.35}#scrollOnly[aria-pressed=true]{background:#a45418}button,select,input{min-height:44px}button:disabled{opacity:.45;cursor:default}#statusLine{min-height:2.5em;margin-bottom:0}body{padding:0 6px 48px}p{margin:8px;color:#c2d3e6}#save{background:#14645d}#addEngine{border-color:#ffb548}#addWeapon{border-color:#55efff}#deleted button{min-height:36px;padding:4px 8px;font-size:14px}#flames[aria-pressed=false]{opacity:.7}#panel{position:sticky;bottom:0;z-index:5;background:#0d141ef0;border:1px solid #ffb548;border-radius:8px;margin:6px 0 0;padding:2px 6px;font-size:13px}#panel .row{display:flex;align-items:center;gap:4px;margin:1px 0}#panel .row>span{flex:0 0 4.6em;color:#c2d3e6}#panel input,#panel select,#panel button{min-height:30px;margin:1px;font-size:13px}#panel input[type=range]{flex:1;min-width:40px;padding:0;accent-color:#ffb548}#panel input[type=number]{width:3.6em;padding:2px 4px}#panel select,#panel button{padding:2px 6px}#panel input[type=color]{width:2.4em;padding:1px}#panel p{margin:2px;font-size:12px}#panel.min .body{display:none}#pTitle{flex:1;cursor:pointer}#pDel{background:#6b2230}#mirLabel{display:flex;align-items:center;gap:2px;padding:0 6px;border:1px solid #536882;border-radius:6px;min-height:30px;cursor:pointer}#mirLabel input{width:auto;min-height:0;margin:0}#mirLabel.on{background:#2d5a3a;border-color:#7dff8a}#panel .wrow>label{flex:1;display:flex;align-items:center;gap:3px;color:#c2d3e6}#panel .wrow select,#panel .wrow input{flex:1;min-width:0;padding:3px 6px}.tip{border-radius:3px;width:max(24px,3.2%)}</style>
+<style>body{margin:16px auto;max-width:910px;background:#0d141e;color:white;font:16px system-ui}button,select,input{font:inherit;background:#22334a;color:white;border:1px solid #536882;border-radius:6px;padding:7px;margin:3px;cursor:pointer}input{cursor:text;width:5.5em}canvas{image-rendering:pixelated;width:100%;display:block;touch-action:pan-y pinch-zoom}#stage{position:relative;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}.handle{position:absolute;transform:translate(-50%,-50%);touch-action:none;cursor:grab;border-radius:50%;width:max(21px,2.9%);height:auto;aspect-ratio:1}.tag{border-radius:6px;width:max(26px,4.8%);aspect-ratio:1.35}#scrollOnly[aria-pressed=true]{background:#a45418}button,select,input{min-height:44px}button:disabled{opacity:.45;cursor:default}#statusLine{min-height:2.5em;margin-bottom:0}body{padding:0 6px 48px}p{margin:8px;color:#c2d3e6}#save{background:#14645d}#addEngine{border-color:#ffb548}#addWeapon{border-color:#55efff}#deleted button{min-height:36px;padding:4px 8px;font-size:14px}#flames[aria-pressed=false]{opacity:.7}#panel{position:sticky;bottom:0;z-index:5;background:#0d141ef0;border:1px solid #ffb548;border-radius:8px;margin:6px 0 0;padding:2px 6px;font-size:13px}#panel .row{display:flex;align-items:center;gap:4px;margin:1px 0}#panel .row>span{flex:0 0 4.6em;color:#c2d3e6}#panel input,#panel select,#panel button{min-height:30px;margin:1px;font-size:13px}#panel input[type=range]{flex:1;min-width:40px;padding:0;accent-color:#ffb548}#panel input[type=number]{width:3.6em;padding:2px 4px}#panel select,#panel button{padding:2px 6px}#panel input[type=color]{width:2.4em;padding:1px}#panel p{margin:2px;font-size:12px}#panel.min .body{display:none}#pTitle{flex:1;cursor:pointer;white-space:nowrap}#panel .row:first-child{flex-wrap:wrap}#pDel{background:#6b2230}#mirLabel{display:flex;align-items:center;gap:2px;padding:0 6px;border:1px solid #536882;border-radius:6px;min-height:30px;cursor:pointer}#mirLabel input{width:auto;min-height:0;margin:0}#mirLabel.on{background:#2d5a3a;border-color:#7dff8a}#panel .wrow>label{flex:1;display:flex;align-items:center;gap:3px;color:#c2d3e6}#panel .wrow select,#panel .wrow input{flex:1;min-width:0;padding:3px 6px}.tip{border-radius:3px;width:max(24px,3.2%)}</style>
 <select id=ship></select><button id=undo>Undo</button><button id=reset>Reset ship</button><button id=scrollOnly aria-pressed="false">Scroll only</button><button id=toggle>Hide markers</button><button id=flames aria-pressed=true>Hide flames</button><button id=save>Save all corrections</button><br>
 <button id=addEngine>+ Engine</button><button id=addWeapon>+ Weapon slot</button>
 <p>Swipe on the ship to scroll. Drag a ring or label to move it. Tap a ring or label to select it: the panel at the bottom shows its settings (weapon slot ID, size, type, mount, angle, arc; engine width, length, angle, contrail, style and colour) and Delete. Drag the white diamond at a flame tip to set length and angle. Turn on Mirror in the panel to apply every change to the matching slot on the other side (same kind and settings, at or near the mirrored position). With a marker selected, + Engine or + Weapon slot places a mirrored copy. Turn on Scroll only to swipe anywhere. Switch ships to continue. Save the JSON before closing and attach it in chat.</p><p id="summary"></p><p id="storage"></p><p id=statusLine></p><p id=deleted></p><div id=stage><canvas id=c width=910></canvas></div>
 <form id=panel hidden onsubmit="return false">
-<div class=row><b id=pTitle title="Tap to collapse or expand"></b><label id=mirLabel title="Apply every change to the matching slot on the other side"><input type=checkbox id=mirror><span id=mirText>Mirror</span></label><button type=button id=pReset>Reset</button><button type=button id=pDel>Delete</button></div>
+<div class=row><b id=pTitle title="Tap to collapse or expand"></b><label id=mirLabel title="Apply every change to the matching slot on the other side"><input type=checkbox id=mirror><span id=mirText>Mirror</span></label><button type=button id=pUndo title="Undo the last change (Ctrl+Z)">Undo</button><button type=button id=pReset>Reset</button><button type=button id=pDel>Delete</button></div>
 <div class=body>
 <div id=wRows>
 <div class="row wrow"><label>Slot <input id=wSlot></label><label>Size <select id=wSize><option>SMALL<option>MEDIUM<option>LARGE</select></label></div>
@@ -38,6 +38,12 @@ const orig=structuredClone(data)
 const live=s=>s.points.filter(p=>!p.deleted)
 const base=(k,p)=>p.origIndex==null?null:orig[k].points[p.origIndex]
 const moved=(k,p)=>{const o=base(k,p);return o&&!p.deleted&&(p.x!==o.x||p.y!==o.y)}
+// Weapon footprint diameter on the sprite, in sprite pixels: the visible width of His Voice's own weapon sprites
+// (hv_censer small 20, hv_brand/hv_chorus medium 28, hv_edict/hv_pillar large 44).
+const SLOT_PX={SMALL:20,MEDIUM:28,LARGE:44}
+// Approximate refit-screen slot colours by weapon type.
+const TYPE_COL={BALLISTIC:'#ffd24a',ENERGY:'#4fc3ff',MISSILE:'#7dff6a',HYBRID:'#ff9a3c',SYNERGY:'#3cf0c8',COMPOSITE:'#c8e050',UNIVERSAL:'#e8e8e8',SYSTEM:'#b0b0b0',BUILT_IN:'#c080ff',DECORATIVE:'#909090',LAUNCH_BAY:'#ff70c0'}
+const footR=p=>(SLOT_PX[specOf(p).size]||20)/2 // radius in sprite pixels
 const ENG_FIELDS=['width','length','angle','contrailSize','style','engineColor','contrailColor']
 // Size, type and mount of a slot: its own fields if added or edited, otherwise read from the baseline description.
 function parseDesc(p){const m=p.desc.match(/(SMALL|MEDIUM|LARGE)\s+(\S+)\s+(TURRET|HARDPOINT|HIDDEN)\b/);return m?{size:m[1],type:m[2],mount:m[3]}:{}}
@@ -111,7 +117,10 @@ function draw(){
  function txt(str,x,y,col,size){g.fillStyle=col;g.font='bold '+size+'px Arial';g.fillText(str,x,y)}
  txt(s.name,23,42,'#ffffff',29);txt(s.w+' × '+s.h,24,66,'#aec0d3',15)
  txt('◎  Weapons',525,43,'#55efff',23);txt('◎  Engines',724,43,'#ffb548',23)
- g.fillStyle='#192738';g.fillRect(l,t,s.w*scale,s.h*scale);if(imgs[i].complete&&imgs[i].naturalWidth)g.drawImage(imgs[i],l,t,s.w*scale,s.h*scale)
+ g.fillStyle='#192738';g.fillRect(l,t,s.w*scale,s.h*scale)
+ // Flames go under the hull, as in game: they show only where the sprite is transparent.
+ if(showFlames)for(const p of live(s).filter(isEng))drawFlame(g,p,'body')
+ if(imgs[i].complete&&imgs[i].naturalWidth)g.drawImage(imgs[i],l,t,s.w*scale,s.h*scale)
  labels=[]
  if(!drag)stage.querySelectorAll(".handle").forEach(el=>el.remove())
  if(sel&&(!data[i].points.includes(sel)||sel.deleted))sel=null
@@ -119,7 +128,7 @@ function draw(){
  statusLine.textContent=s.name+'   •   '+c0.moved+' moved, '+c0.edited+' edited, '+c0.added+' added, '+c0.deleted+' deleted'+(sel?'   •   selected '+sel.desc:'')
  drawDeleted()
  syncPanel()
- if(showFlames)for(const p of live(s).filter(isEng))drawFlame(g,p,p===sel&&!hidden)
+ if(showFlames&&sel&&isEng(sel)&&!hidden&&!sel.deleted)drawFlame(g,sel,'guide') // outline, contrail and tip handle on top
  if(hidden)return
  let pts=live(s),engines=pts.filter(isEng).sort((a,b)=>a.x-b.x)
  for(let p of pts){
@@ -129,6 +138,7 @@ function draw(){
   if(!locked&&!drag)for(let [u,v,tag] of [[x,y,false],[a,b,true]]){
    const el=document.createElement('span')
    el.className=tag?'handle tag':'handle'
+   if(!tag&&!eng)el.style.width='max(21px,'+(2*footR(p)*scale/c.width*100)+'%)'
    el.style.left=u/c.width*100+'%'
    el.style.top=v/c.height*100+'%'
    el.title=p.desc
@@ -149,12 +159,27 @@ function draw(){
   g.fillStyle=col;g.beginPath();g.roundRect(a-21,b-14,42,28,6);g.fill();g.textAlign='center';txt(p.id,a,b+6,'#07131c',p.id.length>3?14:18);g.textAlign='left'
   if(p.added){g.fillStyle='#7dff8a';g.beginPath();g.arc(a+19,b-12,5,0,7);g.fill()}
   else if(edits(i,p)){g.fillStyle='#ff7de9';g.beginPath();g.arc(a+19,b-12,5,0,7);g.fill()}
-  g.strokeStyle='#06111e';g.lineWidth=6;g.beginPath();g.arc(x,y,p===sel?14:10,0,7);g.stroke();g.strokeStyle=p===sel?'#ffffff':col;g.lineWidth=3;g.stroke();g.fillStyle=col;g.beginPath();g.arc(x,y,3,0,7);g.fill()
+  if(isEng(p)){g.strokeStyle='#06111e';g.lineWidth=6;g.beginPath();g.arc(x,y,p===sel?14:10,0,7);g.stroke();g.strokeStyle=p===sel?'#ffffff':col;g.lineWidth=3;g.stroke();g.fillStyle=col;g.beginPath();g.arc(x,y,3,0,7);g.fill()}
+  else drawSlot(g,p,x,y)
  }
  // The matching slot that Mirror will change too: dashed white ring and a dashed line across the centre.
  const m=drag?drag.m:mate(),from=drag?drag.p:sel
- if(m&&from){const x=l+m.x*scale,y=t+m.y*scale;g.setLineDash([5,4]);g.strokeStyle='#ffffff';g.lineWidth=2;g.beginPath();g.arc(x,y,15,0,7);g.stroke()
+ if(m&&from){const x=l+m.x*scale,y=t+m.y*scale;g.setLineDash([5,4]);g.strokeStyle='#ffffff';g.lineWidth=2;g.beginPath();g.arc(x,y,isEng(m)?15:Math.max(3,footR(m)*scale)+5,0,7);g.stroke()
   g.strokeStyle='rgba(255,255,255,.45)';g.beginPath();g.moveTo(l+from.x*scale,t+from.y*scale);g.lineTo(x,y);g.stroke();g.setLineDash([])}
+}
+// Weapon slots are drawn at their real size: turret = circle, hardpoint = square turned to its angle (forward if unknown),
+// hidden = dashed circle. Fill and outline use the weapon type's colour.
+function drawSlot(g,p,x,y){
+ const d=specOf(p),R=Math.max(3,footR(p)*scale),tc=TYPE_COL[d.type]||'#55efff',selected=p===sel
+ g.save();g.translate(x,y)
+ const path=()=>{g.beginPath();if(d.mount=='HARDPOINT'){g.save();g.rotate(-(p.angle||0)*Math.PI/180);g.rect(-R,-R,2*R,2*R);g.restore()}else g.arc(0,0,R,0,7)}
+ if(d.mount=='HIDDEN')g.setLineDash([4,3])
+ path();g.fillStyle=tc+'33';g.fill()
+ g.strokeStyle='#06111e';g.lineWidth=selected?6:5;g.stroke()
+ g.strokeStyle=selected?'#ffffff':tc;g.lineWidth=selected?3:2;g.stroke();g.setLineDash([])
+ if(d.mount=='HARDPOINT'){const [fx,fy]=dirOf(p.angle||0);g.strokeStyle=tc;g.lineWidth=2;g.beginPath();g.moveTo(0,0);g.lineTo(fx*R,fy*R);g.stroke()} // facing
+ g.fillStyle=selected?'#ffffff':tc;g.beginPath();g.arc(0,0,3,0,7);g.fill()
+ g.restore()
 }
 function drawDeleted(){
  const box=document.getElementById('deleted');box.textContent=''
@@ -205,7 +230,15 @@ function end(e,cancel){
 c.onpointerup=e=>end(e,false)
 c.onpointercancel=c.onlostpointercapture=e=>end(e,true)
 ship.onchange=()=>{i=+ship.value;sel=null;draw()}
-undo.onclick=()=>{if(!historyList.length)return;let [k,p]=historyList.pop();i=k;ship.value=k;data[k].points=p;sel=null;persist();draw()}
+// Undo keeps the same marker selected when it still exists, so the panel stays open.
+function undoLast(){
+ if(!historyList.length)return
+ const keep=sel&&sel.key;let [k,p]=historyList.pop();i=k;ship.value=k;data[k].points=p
+ sel=keep?p.find(q=>q.key===keep&&!q.deleted)||null:null
+ engEditing=false;persist();draw()
+}
+undo.onclick=pUndo.onclick=undoLast
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()=='z'&&!/INPUT|SELECT/.test(document.activeElement.tagName)){e.preventDefault();undoLast()}})
 reset.onclick=()=>{remember();data[i].points=structuredClone(orig[i].points);sel=null;persist();draw()}
 toggle.onclick=()=>{hidden=!hidden;toggle.textContent=hidden?'Show markers':'Hide markers';draw()}
 
@@ -284,7 +317,9 @@ function weaponChange(){
  const num=v=>v.trim()===''?null:+v
  const angle=num(wAngle.value),arc=num(wArc.value)
  if((angle!=null&&!Number.isFinite(angle))||(arc!=null&&!(arc>=0&&arc<=360))){pNote.textContent='Angle must be a number and Arc between 0 and 360.';return}
- const m=mate(),spec={size:wSize.value,type:wType.value,mount:wMount.value,angle,arc}
+ const m=mate(),spec={size:wSize.value,type:wType.value,mount:wMount.value,angle,arc},now=specOf(p)
+ // Leaving a field fires another change with the same value; don't record those as new undo steps.
+ if(spec.size===now.size&&spec.type===now.type&&spec.mount===now.mount&&angle===(p.angle??null)&&arc===(p.arc??null))return
  remember()
  Object.assign(p,spec);normWeapon(p)
  if(m){Object.assign(m,{...spec,angle:mirWAng(angle)});normWeapon(m)}
@@ -342,21 +377,21 @@ const rgba=(c,m=1)=>'rgba('+c[0]+','+c[1]+','+c[2]+','+Math.min(1,(c[3]??255)/25
 // 0 degrees points forward (up the sprite), positive angles turn left (counter-clockwise on screen).
 const dirOf=a=>[-Math.sin(a*Math.PI/180),-Math.cos(a*Math.PI/180)]
 function tipXY(p){const [dx,dy]=dirOf(p.eng.angle);return [l+p.x*scale+dx*p.eng.length*scale,t+p.y*scale+dy*p.eng.length*scale]}
-function drawFlame(g,p,selected){
+function drawFlame(g,p,mode){
  const e=p.eng,x=l+p.x*scale,y=t+p.y*scale,L=Math.max(1,e.length*scale),W=Math.max(1,e.width*scale),[dx,dy]=dirOf(e.angle),col=engCol(e)
  g.save();g.translate(x,y);g.rotate(Math.atan2(dy,dx))
- if(selected&&e.contrailSize>0){ // contrail footprint behind the flame, faint and dashed
+ if(mode=='guide'&&e.contrailSize>0){ // contrail footprint behind the flame, faint and dashed
   const C=e.contrailSize*scale,tc=trailCol(e);g.setLineDash([6,6]);g.strokeStyle=rgba(tc,2);g.lineWidth=1.5;g.strokeRect(L*.6,-C/2,L*2.2,C);g.setLineDash([])
   const tg=g.createLinearGradient(L*.6,0,L*2.8,0);tg.addColorStop(0,rgba(tc,.7));tg.addColorStop(1,rgba(tc,0));g.fillStyle=tg;g.fillRect(L*.6,-C/2,L*2.2,C)
  }
- g.globalCompositeOperation='lighter'
  const shape=(len,wid)=>{g.beginPath();g.moveTo(0,-wid/2);g.quadraticCurveTo(len*.45,-wid/2,len,0);g.quadraticCurveTo(len*.45,wid/2,0,wid/2);g.arc(0,0,wid/2,Math.PI/2,-Math.PI/2);g.closePath()}
+ if(mode=='body'){g.globalCompositeOperation='lighter'
  let gr=g.createLinearGradient(0,0,L,0);gr.addColorStop(0,rgba(col));gr.addColorStop(.55,rgba(col,.55));gr.addColorStop(1,rgba(col,0))
  g.fillStyle=gr;shape(L,W);g.fill()
  gr=g.createLinearGradient(0,0,L*.55,0);gr.addColorStop(0,'rgba(255,255,255,.9)');gr.addColorStop(1,'rgba(255,255,255,0)')
  g.fillStyle=gr;shape(L*.55,W*.45);g.fill()
- g.globalCompositeOperation='source-over'
- if(selected){g.strokeStyle='#ffffff';g.lineWidth=1.5;g.setLineDash([4,3]);shape(L,W);g.stroke();g.setLineDash([])
+ g.globalCompositeOperation='source-over'}
+ if(mode=='guide'){g.strokeStyle='#ffffff';g.lineWidth=1.5;g.setLineDash([4,3]);shape(L,W);g.stroke();g.setLineDash([])
   g.fillStyle='#ffffff';g.strokeStyle='#06111e';g.lineWidth=2;g.beginPath();g.moveTo(L-8,0);g.lineTo(L,-8);g.lineTo(L+8,0);g.lineTo(L,8);g.closePath();g.fill();g.stroke()}
  g.restore()
 }
@@ -371,9 +406,9 @@ function syncPanel(){
  pTitle.textContent=(panel.classList.contains('min')?'▸ ':'▾ ')+p.id+(p.slotId?' '+p.slotId:'')+(p.added?' (new)':ch?' (edited)':'')
  panel.style.borderColor=eng?'#ffb548':'#55efff'
  mirror.checked=mirrorOn;mirLabel.classList.toggle('on',mirrorOn)
- mirText.textContent=mirrorOn?(m?'Mirror ↔ '+m.id+(m.slotId?' '+m.slotId:''):'Mirror: no match'):'Mirror'
+ mirText.textContent=mirrorOn?(m?'Mirror ↔ '+m.id:'Mirror: none'):'Mirror'
  wRows.hidden=eng;eRows.hidden=!eng
- pReset.disabled=!ch&&!(p.added&&eng)
+ pReset.disabled=!ch&&!(p.added&&eng);pUndo.disabled=!historyList.length
  if(!eng){syncWeapon(p,ch);return}
  const e=p.eng
  for(const n of NUM){const el=window['n'+n];if(document.activeElement!==el)el.value=e[key(n)];window['r'+n].value=e[key(n)]}
