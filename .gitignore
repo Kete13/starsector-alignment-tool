@@ -1,0 +1,16 @@
+# Secrets
+.env
+.env.*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editors
+.vscode/
+.idea/
+
+# Logs and build output
+*.log
+/build/
+/dist/
