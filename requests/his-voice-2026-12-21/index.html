@@ -1,0 +1,97 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>His-Voice • Mount alignment</title>
+<style>body{margin:16px auto;max-width:910px;background:#0d141e;color:white;font:16px system-ui}button,select{font:inherit;background:#22334a;color:white;border:1px solid #536882;border-radius:6px;padding:7px;margin:3px;cursor:pointer}canvas{width:100%;display:block;touch-action:pan-y pinch-zoom}#stage{position:relative;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}.handle{position:absolute;transform:translate(-50%,-50%);touch-action:none;cursor:grab;border-radius:50%;width:max(21px,2.9%);height:auto;aspect-ratio:1}.tag{border-radius:6px;width:max(26px,4.8%);aspect-ratio:1.35}#scrollOnly[aria-pressed=true]{background:#a45418}button,select{min-height:44px}#statusLine{min-height:2.5em;margin-bottom:0}body{padding:0 6px 48px}p{margin:8px;color:#c2d3e6}#save{background:#14645d}</style>
+<select id=ship></select><button id=undo>Undo</button><button id=reset>Reset ship</button><button id=scrollOnly aria-pressed="false">Scroll only</button><button id=toggle>Hide markers</button><button id=save>Save all corrections</button>
+<p>Swipe on the ship to scroll. Drag a ring or label to move it. Turn on Scroll only to swipe anywhere. Switch ships to continue. Save the JSON before closing and attach it in chat.</p><p id="summary"></p><p id="storage"></p><p id=statusLine></p><div id=stage><canvas id=c width=910></canvas></div>
+<script src="hv-alignment-data-1.js"></script>
+<script src="hv-alignment-data-2.js"></script>
+<script src="hv-alignment-data-3.js"></script>
+<script src="hv-alignment-data-4.js"></script>
+<script src="hv-alignment-data-5.js"></script>
+<script>
+const data=[...hvData1,...hvData2,...hvData3,...hvData4,...hvData5],orig=structuredClone(data),ctx=c.getContext('2d'),imgs=[],historyList=[]
+const stage=document.getElementById("stage"),scrollOnly=document.getElementById("scrollOnly")
+let locked=false,i=0,drag=null,hidden=false,scale,l,t,labels=[]
+
+const draftKey='his-voice:alignment:baseline-20261221-v1'
+const notice=document.getElementById('storage')
+function counts(){
+ return data.map((s,k)=>s.name+' '+s.points.filter((p,j)=>p.x!==orig[k].points[j].x||p.y!==orig[k].points[j].y).length).join('  •  ')
+}
+function persist(){
+ try{
+  localStorage.setItem(draftKey,JSON.stringify(data.map(s=>s.points.map(({x,y})=>[x,y]))))
+  notice.textContent='Autosaved on this browser'
+ }catch{notice.textContent='Local storage unavailable. Download your corrections before leaving.'}
+}
+try{
+ const saved=JSON.parse(localStorage.getItem(draftKey))
+ if(saved&&saved.length===data.length&&data.every((s,k)=>saved[k].length===s.points.length&&saved[k].every(([x,y])=>Number.isFinite(x)&&Number.isFinite(y)&&x>=0&&x<=s.w&&y>=0&&y<=s.h))){
+  data.forEach((s,k)=>s.points.forEach((p,j)=>{[p.x,p.y]=saved[k][j]}))
+  notice.textContent='Restored the last draft from this browser'
+ }
+}catch{notice.textContent='Could not restore a local draft.'}
+data.forEach((s,k)=>{ship.add(new Option(s.name,k));let im=new Image;imgs.push(im);im.onload=()=>{if(i===k)draw()};im.src=s.src})
+function draw(){
+ document.getElementById("summary").textContent="Changes from repository baseline • "+counts()
+let s=data[i];scale=Math.min(5,710/s.w,920/s.h);l=(910-s.w*scale)/2;t=83;c.height=Math.ceil(t+s.h*scale+102)
+let g=ctx;g.fillStyle='#101b2a';g.fillRect(0,0,c.width,c.height)
+function txt(str,x,y,col,size){g.fillStyle=col;g.font='bold '+size+'px Arial';g.fillText(str,x,y)}
+txt(s.name,23,42,'#ffffff',29);txt(s.w+' × '+s.h,24,66,'#aec0d3',15)
+txt('◎  Weapons',525,43,'#55efff',23);txt('◎  Engines',724,43,'#ffb548',23)
+g.fillStyle='#192738';g.fillRect(l,t,s.w*scale,s.h*scale);if(imgs[i].complete&&imgs[i].naturalWidth)g.drawImage(imgs[i],l,t,s.w*scale,s.h*scale)
+labels=[]
+if(!drag)stage.querySelectorAll(".handle").forEach(el=>el.remove())
+statusLine.textContent=s.name+'   •   '+s.points.filter((p,k)=>p.x!==orig[i].points[k].x||p.y!==orig[i].points[k].y).length+' moved'
+if(hidden)return
+let engines=s.points.filter(p=>p.id[0]=='E').sort((a,b)=>a.x-b.x)
+for(let p of s.points){
+let eng=p.id[0]=='E',x=l+p.x*scale,y=t+p.y*scale,col=eng?'#ffb548':'#55efff',a=eng?70+770*(engines.indexOf(p)+0.5)/Math.max(1,engines.length):x+(p.x<s.w/2-1?-52:52),b=eng?c.height-36:y+(-26)
+labels.push({p,x,y,a,b})
+// Touch gestures are decided before pointerdown. Only these small handles own a drag.
+if(!locked&&!drag)for(let [u,v,tag] of [[x,y,false],[a,b,true]]){
+ const el=document.createElement('span')
+ el.className=tag?'handle tag':'handle'
+ el.style.left=u/c.width*100+'%'
+ el.style.top=v/c.height*100+'%'
+ el.title=p.desc
+ el.onpointerdown=e=>begin(e,p)
+ stage.appendChild(el)
+}
+for(let [color,width] of [['#08101c',5],[col,2]]){
+g.strokeStyle=color;g.lineWidth=width;g.beginPath();g.moveTo(x,y);g.lineTo(a,b);g.stroke()}
+}
+for(let {p,x,y,a,b} of labels){
+let col=p.id[0]=='E'?'#ffb548':'#55efff'
+g.fillStyle=col;g.beginPath();g.roundRect(a-21,b-14,42,28,6);g.fill();g.textAlign='center';txt(p.id,a,b+6,'#07131c',18);g.textAlign='left'
+g.strokeStyle='#06111e';g.lineWidth=6;g.beginPath();g.arc(x,y,10,0,7);g.stroke();g.strokeStyle=col;g.lineWidth=3;g.stroke();g.fillStyle=col;g.beginPath();g.arc(x,y,3,0,7);g.fill()
+}}
+function pos(e){let r=c.getBoundingClientRect();return [(e.clientX-r.left)*910/r.width,(e.clientY-r.top)*c.height/r.height]}
+function begin(e,p){
+ if(locked||hidden||drag||e.isPrimary===false||e.button!==0)return
+ let [x,y]=pos(e)
+ c.setPointerCapture(e.pointerId)
+ drag={p,x,y,u:p.x,v:p.y,id:e.pointerId,snapshot:structuredClone(data[i].points)}
+}
+scrollOnly.onclick=()=>{
+ locked=!locked
+ scrollOnly.setAttribute('aria-pressed',String(locked))
+ scrollOnly.textContent=locked?'Resume editing':'Scroll only'
+ draw()
+}
+c.onpointermove=e=>{if(!drag||drag.id!==e.pointerId)return;let [x,y]=pos(e),s=data[i];drag.p.x=Math.max(0,Math.min(s.w,drag.u+(x-drag.x)/scale));drag.p.y=Math.max(0,Math.min(s.h,drag.v+(y-drag.y)/scale));draw();statusLine.textContent=drag.p.desc+'   •   x '+drag.p.x.toFixed(1)+'   y '+drag.p.y.toFixed(1)}
+function end(e,cancel){
+ if(!drag||e.pointerId!==drag.id)return
+ if(cancel)data[i].points=drag.snapshot
+ else if(drag.p.x!==drag.u||drag.p.y!==drag.v)historyList.push([i,drag.snapshot])
+ drag=null
+ persist()
+ draw()
+}
+c.onpointerup=e=>end(e,false)
+c.onpointercancel=c.onlostpointercapture=e=>end(e,true)
+ship.onchange=()=>{i=+ship.value;draw()}
+undo.onclick=()=>{if(!historyList.length)return;let [k,p]=historyList.pop();i=k;ship.value=k;data[k].points=p;persist();draw()}
+reset.onclick=()=>{historyList.push([i,data[i].points]);data[i].points=structuredClone(orig[i].points);persist();draw()}
+toggle.onclick=()=>{hidden=!hidden;toggle.textContent=hidden?'Show markers':'Hide markers';draw()}
+save.onclick=()=>{let a=document.createElement('a');persist();a.download='His-Voice-corrections-'+new Date().toISOString().replace(/[:.]/g,'-')+'.json';a.href=URL.createObjectURL(new Blob([JSON.stringify(data.map(({name,hullId,w,h,cx,cy,points},k)=>({name,hullId,w,h,points:points.map((p,j)=>({...p,original:orig[k].points[j],location:[h-cy-p.y,cx-p.x]}))})),null,2)],{type:'application/json'}));document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+</script>
