@@ -1,5 +1,5 @@
 <!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>His-Voice • Mount alignment</title>
-<style>body{margin:16px auto;max-width:910px;background:#0d141e;color:white;font:16px system-ui}button,select,input{font:inherit;background:#22334a;color:white;border:1px solid #536882;border-radius:6px;padding:7px;margin:3px;cursor:pointer}input{cursor:text;width:5.5em}canvas{width:100%;display:block;touch-action:pan-y pinch-zoom}#stage{position:relative;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}.handle{position:absolute;transform:translate(-50%,-50%);touch-action:none;cursor:grab;border-radius:50%;width:max(21px,2.9%);height:auto;aspect-ratio:1}.tag{border-radius:6px;width:max(26px,4.8%);aspect-ratio:1.35}#scrollOnly[aria-pressed=true]{background:#a45418}button,select,input{min-height:44px}button:disabled{opacity:.45;cursor:default}#statusLine{min-height:2.5em;margin-bottom:0}body{padding:0 6px 48px}p{margin:8px;color:#c2d3e6}#save{background:#14645d}#addEngine{border-color:#ffb548}#addWeapon{border-color:#55efff}#del{background:#6b2230}#edit{border-color:#55efff}#weaponForm{border:1px solid #55efff;border-radius:8px;margin:8px 3px;padding:6px}#weaponForm label{display:inline-block;margin:3px 6px 3px 3px;color:#c2d3e6}#deleted button{min-height:36px;padding:4px 8px;font-size:14px}</style>
+<style>body{margin:16px auto;max-width:910px;background:#0d141e;color:white;font:16px system-ui}button,select,input{font:inherit;background:#22334a;color:white;border:1px solid #536882;border-radius:6px;padding:7px;margin:3px;cursor:pointer}input{cursor:text;width:5.5em}canvas{image-rendering:pixelated;width:100%;display:block;touch-action:pan-y pinch-zoom}#stage{position:relative;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}.handle{position:absolute;transform:translate(-50%,-50%);touch-action:none;cursor:grab;border-radius:50%;width:max(21px,2.9%);height:auto;aspect-ratio:1}.tag{border-radius:6px;width:max(26px,4.8%);aspect-ratio:1.35}#scrollOnly[aria-pressed=true]{background:#a45418}button,select,input{min-height:44px}button:disabled{opacity:.45;cursor:default}#statusLine{min-height:2.5em;margin-bottom:0}body{padding:0 6px 48px}p{margin:8px;color:#c2d3e6}#save{background:#14645d}#addEngine{border-color:#ffb548}#addWeapon{border-color:#55efff}#del{background:#6b2230}#edit{border-color:#55efff}#weaponForm{border:1px solid #55efff;border-radius:8px;margin:8px 3px;padding:6px}#weaponForm label{display:inline-block;margin:3px 6px 3px 3px;color:#c2d3e6}#deleted button{min-height:36px;padding:4px 8px;font-size:14px}</style>
 <select id=ship></select><button id=undo>Undo</button><button id=reset>Reset ship</button><button id=scrollOnly aria-pressed="false">Scroll only</button><button id=toggle>Hide markers</button><button id=save>Save all corrections</button><br>
 <button id=addEngine>+ Engine</button><button id=addWeapon>+ Weapon slot</button><button id=edit disabled>Edit slot</button><button id=del disabled>Delete selected</button>
 <form id=weaponForm hidden>
@@ -13,8 +13,8 @@
 <p id=fNote></p>
 </form>
 <p>Swipe on the ship to scroll. Drag a ring or label to move it. Tap a ring or label to select it, then Delete selected to remove it, or Edit slot to change a weapon slot's type, size, mount, angle or arc. With a marker selected, + Engine or + Weapon slot places a mirrored copy. Turn on Scroll only to swipe anywhere. Switch ships to continue. Save the JSON before closing and attach it in chat.</p><p id="summary"></p><p id="storage"></p><p id=statusLine></p><p id=deleted></p><div id=stage><canvas id=c width=910></canvas></div>
-<script src="hv-alignment-data-1.js"></script>
-<script src="hv-alignment-data-2.js"></script>
+<script src="hv-alignment-data-1.js?v=5925580"></script>
+<script src="hv-alignment-data-2.js?v=5925580"></script>
 <script src="hv-alignment-data-3.js"></script>
 <script src="hv-alignment-data-4.js"></script>
 <script src="hv-alignment-data-5.js"></script>
@@ -90,7 +90,7 @@ function counts(){
 function draw(){
  document.getElementById("summary").textContent="Changes from repository baseline (moved ~edited +added −deleted) • "+counts()
  let s=data[i];scale=Math.min(5,710/s.w,920/s.h);l=(910-s.w*scale)/2;t=83;c.height=Math.ceil(t+s.h*scale+102)
- let g=ctx;g.fillStyle='#101b2a';g.fillRect(0,0,c.width,c.height)
+ let g=ctx;g.imageSmoothingEnabled=false;g.fillStyle='#101b2a';g.fillRect(0,0,c.width,c.height)
  function txt(str,x,y,col,size){g.fillStyle=col;g.font='bold '+size+'px Arial';g.fillText(str,x,y)}
  txt(s.name,23,42,'#ffffff',29);txt(s.w+' × '+s.h,24,66,'#aec0d3',15)
  txt('◎  Weapons',525,43,'#55efff',23);txt('◎  Engines',724,43,'#ffb548',23)
