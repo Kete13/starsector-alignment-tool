@@ -22,9 +22,9 @@
 </div>
 </form>
 <script src="hv-alignment-data-1.js?v=5925580"></script>
-<script src="hv-alignment-data-2.js?v=guardian-archangel-1"></script>
-<script src="hv-alignment-data-3.js"></script>
-<script src="hv-alignment-data-4.js"></script>
+<script src="hv-alignment-data-2.js?v=launch-bays-1"></script>
+<script src="hv-alignment-data-3.js?v=launch-bays-1"></script>
+<script src="hv-alignment-data-4.js?v=launch-bays-1"></script>
 <script src="hv-alignment-data-5.js"></script>
 <script src="hv-engine-data.js?v=93f6e5a"></script>
 <script>
@@ -82,12 +82,20 @@ function restore(){
      const o=orig[k].points[d.origIndex];if(!o||seen.has(d.origIndex))throw 0;seen.add(d.origIndex)
      const p={...structuredClone(o),x:d.x,y:d.y,...(d.deleted?{deleted:true}:{})}
      for(const f of ['size','type','mount','angle','arc'])if(d[f]!=null)p[f]=d[f]
-     if(typeof d.desc=='string')p.desc=d.desc
      if(p.eng&&d.eng)p.eng=checkEng(d.eng)
+     // Rebuild the label from current data, so baseline fixes (such as a corrected slot ID) show in old drafts too.
+     if(!p.eng&&edits(k,p)){const n=specOf(p,k);p.desc=p.slotId+' '+n.size+' '+n.type+' '+n.mount+' (edited)'}
      pts.push(p)
     }else if(d.added&&typeof d.id=='string'){const p={...d,key:'a'+keySeq++};if(p.id[0]=='E')p.eng=checkEng(d.eng||structuredClone(DEFAULT_ENG));pts.push(p)}else throw 0
    }
-   if(seen.size!==orig[k].points.length)throw 0
+   // Baseline markers added to the data after the draft was saved (such as launch bays) start unchanged.
+   orig[k].points.forEach((o,j)=>{if(!seen.has(j))pts.push(structuredClone(o))})
+   // A marker the user added must not share a marker ID or slot ID with a baseline one.
+   const baseIds=new Set(orig[k].points.map(o=>o.id)),baseSlots=new Set(orig[k].points.map(o=>o.slotId).filter(Boolean))
+   for(const q of pts.filter(q=>q.added)){
+    if(baseIds.has(q.id)){const pre=q.id[0];let n=1;while(pts.some(r=>r!==q&&r.id===pre+n))n++;q.desc=q.desc.replace(q.id,pre+n);q.id=pre+n}
+    if(q.slotId&&baseSlots.has(q.slotId)){let id=q.slotId+' NEW',n=2;while(pts.some(r=>r!==q&&r.slotId===id)||baseSlots.has(id))id=q.slotId+' NEW'+n++;q.desc=q.desc.replace(q.slotId,id);q.slotId=id}
+   }
    return pts
   })
   next.forEach((pts,k)=>data[k].points=pts)
@@ -95,8 +103,8 @@ function restore(){
  }
  // Drafts saved before add/delete existed: one [x,y] per baseline marker.
  const v1=JSON.parse(localStorage.getItem(oldDraftKey)||'null')
- if(v1&&v1.length===data.length&&data.every((s,k)=>v1[k].length===s.points.length&&v1[k].every(([x,y])=>inside(s,x,y)))){
-  data.forEach((s,k)=>s.points.forEach((p,j)=>{[p.x,p.y]=v1[k][j]}))
+ if(v1&&v1.length===data.length&&data.every((s,k)=>v1[k].length<=s.points.length&&v1[k].every(([x,y])=>inside(s,x,y)))){
+  data.forEach((s,k)=>s.points.forEach((p,j)=>{if(v1[k][j])[p.x,p.y]=v1[k][j]}))
   return 'Restored the last draft from this browser (older format)'
  }
  return ''
